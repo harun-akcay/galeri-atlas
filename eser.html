@@ -39,6 +39,55 @@
       <h1 id="sayfa-basligi">Eser Detayı</h1>
       <p>Galeriden seçtiğin eserin görseli ve künye bilgileri.</p>
     </section>
+
+    <section class="eser-detay" aria-labelledby="eser-adi">
+      <!-- Yükleniyor ve hata mesajları -->
+      <p id="durum-mesaji" class="durum-mesaji" role="status"></p>
+
+      <article id="eser" class="eser">
+        <!-- Büyük görsel JavaScript ile eklenecek -->
+        <figure id="eser-gorseli" class="eser-gorseli">
+          <figcaption>Eserin görseli burada gösterilecek.</figcaption>
+        </figure>
+
+        <div class="eser-bilgileri">
+          <h2 id="eser-adi">Henüz eser seçilmedi</h2>
+          <dl class="kunye">
+            <div>
+              <dt>Sanatçı</dt>
+              <dd id="eser-sanatci">—</dd>
+            </div>
+            <div>
+              <dt>Yıl</dt>
+              <dd id="eser-yil">—</dd>
+            </div>
+            <div>
+              <dt>Teknik</dt>
+              <dd id="eser-teknik">—</dd>
+            </div>
+            <div>
+              <dt>Akım</dt>
+              <dd id="eser-akim">—</dd>
+            </div>
+            <div>
+              <dt>Ölçü</dt>
+              <dd id="eser-olcu">—</dd>
+            </div>
+            <div>
+              <dt>Köken</dt>
+              <dd id="eser-koken">—</dd>
+            </div>
+          </dl>
+          <button type="button" id="koleksiyon-dugmesi" class="koleksiyon-dugmesi" aria-pressed="false">Koleksiyonuma ekle</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="diger-eserler" aria-labelledby="diger-eserler-basligi">
+      <h2 id="diger-eserler-basligi">Sanatçının diğer eserleri</h2>
+      <!-- Eser kartları JavaScript ile eklenecek -->
+      <div id="diger-eserler" class="eser-izgarasi"></div>
+    </section>
   </main>
 
   <footer class="alt-bolum">

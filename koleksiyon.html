@@ -39,6 +39,28 @@
       <h1 id="sayfa-basligi">Koleksiyonum</h1>
       <p>Galeride beğenip koleksiyonuna eklediğin eserler.</p>
     </section>
+
+    <section class="koleksiyon" aria-labelledby="koleksiyon-basligi">
+      <h2 id="koleksiyon-basligi">Eklediğin eserler</h2>
+
+      <div class="filtreler">
+        <div class="filtre">
+          <label for="sanatci-filtresi">Sanatçı</label>
+          <select id="sanatci-filtresi" name="sanatci">
+            <option value="">Tüm sanatçılar</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Koleksiyon boşken görünür -->
+      <div id="bos-koleksiyon" class="bos-koleksiyon">
+        <p>Henüz eser eklemedin.</p>
+        <a href="index.html">Galeriye git</a>
+      </div>
+
+      <!-- Eser kartları JavaScript ile eklenecek -->
+      <div id="eser-izgarasi" class="eser-izgarasi"></div>
+    </section>
   </main>
 
   <footer class="alt-bolum">
