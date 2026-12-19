@@ -2,8 +2,47 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Seçilen sanat eserinin görseli ve künye bilgileri.">
   <title>Eser Detayı | Galeri Atlas</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/ortak.js" defer></script>
 </head>
 <body>
+  <header class="ust-bolum">
+    <a class="logo" href="index.html">
+      <img src="img/logo.svg" alt="Çerçeve içinde dağ manzarası: Galeri Atlas logosu" width="48" height="48">
+      <span>Galeri Atlas</span>
+    </a>
+
+    <button type="button" id="menu-dugmesi" class="menu-dugmesi" aria-label="Menüyü aç" aria-expanded="false" aria-controls="ana-menu">
+      <span aria-hidden="true">☰</span>
+    </button>
+
+    <nav id="ana-menu" class="ana-menu" aria-label="Ana menü">
+      <ul>
+        <li><a href="index.html">Galeri</a></li>
+        <li><a href="eser.html" aria-current="page">Eser Detayı</a></li>
+        <li><a href="koleksiyon.html">Koleksiyonum</a></li>
+        <li><a href="ziyaret.html">Ziyaret Planla</a></li>
+      </ul>
+    </nav>
+
+    <button type="button" id="tema-dugmesi" class="tema-dugmesi" aria-label="Koyu temayı aç" aria-pressed="false">
+      <span aria-hidden="true">◐</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="giris" aria-labelledby="sayfa-basligi">
+      <h1 id="sayfa-basligi">Eser Detayı</h1>
+      <p>Galeriden seçtiğin eserin görseli ve künye bilgileri.</p>
+    </section>
+  </main>
+
+  <footer class="alt-bolum">
+    <p>Eser verileri <a href="https://api.artic.edu/docs/">Art Institute of Chicago API</a>'sinden alınmıştır; bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.</p>
+  </footer>
 </body>
 </html>
