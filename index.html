@@ -39,6 +39,56 @@
       <h1 id="sayfa-basligi">Sanatı keşfet</h1>
       <p>Art Institute of Chicago'nun açık koleksiyonundaki kamu malı eserlere göz at.</p>
     </section>
+
+    <section class="gunun-eseri" aria-labelledby="gunun-eseri-basligi">
+      <h2 id="gunun-eseri-basligi">Günün eseri</h2>
+      <!-- Eser JavaScript ile eklenecek -->
+      <article id="gunun-eseri">
+        <p>Günün eseri burada gösterilecek.</p>
+      </article>
+    </section>
+
+    <section class="galeri" aria-labelledby="galeri-basligi">
+      <h2 id="galeri-basligi">Eserler</h2>
+
+      <form id="arama-formu" class="arama-formu" role="search">
+        <label for="arama">Eser veya sanatçı ara</label>
+        <input type="search" id="arama" name="arama" placeholder="Örneğin: Monet" autocomplete="off">
+        <button type="submit">Ara</button>
+      </form>
+
+      <div class="filtreler">
+        <div class="filtre">
+          <label for="tur-filtresi">Tür</label>
+          <select id="tur-filtresi" name="tur">
+            <option value="">Tüm türler</option>
+          </select>
+        </div>
+        <div class="filtre">
+          <label for="donem-filtresi">Dönem</label>
+          <select id="donem-filtresi" name="donem">
+            <option value="">Tüm dönemler</option>
+          </select>
+        </div>
+        <div class="filtre">
+          <label for="siralama">Sıralama</label>
+          <select id="siralama" name="siralama">
+            <option value="">Varsayılan</option>
+            <option value="en-eski">En eski</option>
+            <option value="en-yeni">En yeni</option>
+            <option value="ada-gore">Eser adı (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Yükleniyor, hata ve boş sonuç mesajları -->
+      <p id="durum-mesaji" class="durum-mesaji" role="status"></p>
+
+      <!-- Eser kartları JavaScript ile eklenecek -->
+      <div id="eser-izgarasi" class="eser-izgarasi"></div>
+
+      <button type="button" id="daha-fazla" class="daha-fazla">Daha fazla göster</button>
+    </section>
   </main>
 
   <footer class="alt-bolum">
