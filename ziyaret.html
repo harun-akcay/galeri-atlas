@@ -39,6 +39,56 @@
       <h1 id="sayfa-basligi">Sanal galeri turu</h1>
       <p>Galeri Atlas'ın sanal turu için talep oluştur. Bu form gerçek bir müze rezervasyonu değildir.</p>
     </section>
+
+    <section class="ziyaret" aria-labelledby="form-basligi">
+      <h2 id="form-basligi">Tur talep formu</h2>
+
+      <form id="ziyaret-formu" class="ziyaret-formu">
+        <div class="alan">
+          <label for="ad-soyad">Ad soyad</label>
+          <input type="text" id="ad-soyad" name="ad-soyad" required minlength="3" autocomplete="name" aria-describedby="ad-soyad-hata">
+          <p id="ad-soyad-hata" class="hata-mesaji" aria-live="polite"></p>
+        </div>
+
+        <div class="alan">
+          <label for="e-posta">E-posta</label>
+          <input type="email" id="e-posta" name="e-posta" required autocomplete="email" aria-describedby="e-posta-hata">
+          <p id="e-posta-hata" class="hata-mesaji" aria-live="polite"></p>
+        </div>
+
+        <div class="alan">
+          <label for="tarih">Ziyaret tarihi</label>
+          <input type="date" id="tarih" name="tarih" required aria-describedby="tarih-hata">
+          <p id="tarih-hata" class="hata-mesaji" aria-live="polite"></p>
+        </div>
+
+        <div class="alan">
+          <label for="kisi-sayisi">Kişi sayısı (1–10)</label>
+          <input type="number" id="kisi-sayisi" name="kisi-sayisi" required min="1" max="10" value="1" aria-describedby="kisi-sayisi-hata">
+          <p id="kisi-sayisi-hata" class="hata-mesaji" aria-live="polite"></p>
+        </div>
+
+        <div class="alan">
+          <label for="ilgi-alani">İlgi alanı</label>
+          <select id="ilgi-alani" name="ilgi-alani" required aria-describedby="ilgi-alani-hata">
+            <option value="">Seçiniz</option>
+            <option value="resim">Resim</option>
+            <option value="heykel">Heykel</option>
+            <option value="baski">Baskı</option>
+            <option value="fotograf">Fotoğraf</option>
+          </select>
+          <p id="ilgi-alani-hata" class="hata-mesaji" aria-live="polite"></p>
+        </div>
+
+        <div class="alan">
+          <label for="mesaj">Mesaj (isteğe bağlı)</label>
+          <textarea id="mesaj" name="mesaj" rows="5" maxlength="500" aria-describedby="mesaj-hata"></textarea>
+          <p id="mesaj-hata" class="hata-mesaji" aria-live="polite"></p>
+        </div>
+
+        <button type="submit">Talep gönder</button>
+      </form>
+    </section>
   </main>
 
   <footer class="alt-bolum">
