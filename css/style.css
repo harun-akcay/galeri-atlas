@@ -67,12 +67,12 @@ body {
   line-height: 1.6;
 }
 
-main {
-  padding-bottom: var(--bosluk-xl);
-}
-
 main > section {
   padding: var(--bosluk-l) var(--yan-bosluk) 0;
+}
+
+main > section:last-child {
+  padding-bottom: var(--bosluk-xl);
 }
 
 h1,
@@ -107,6 +107,11 @@ img {
   height: auto;
 }
 
+/* hidden niteliği, display verilen kutuları da gizlesin */
+[hidden] {
+  display: none !important;
+}
+
 /* Form elemanları tarayıcının değil sitenin yazı tipini kullansın */
 button,
 input,
@@ -116,7 +121,9 @@ textarea {
   color: inherit;
 }
 
-button {
+/* .dugme: düğme gibi görünen bağlantılar */
+button,
+.dugme {
   min-height: var(--dokunma-yuksekligi);
   padding: 0 var(--bosluk-m);
   border: 1px solid var(--vurgu);
@@ -136,6 +143,7 @@ textarea {
   border: 1px solid var(--alan-cerceve);
   border-radius: 8px;
   background-color: var(--yuzey);
+  color: var(--metin);
 }
 
 label {
@@ -242,7 +250,8 @@ label {
 }
 
 /* Duvara asılı eser: dışta çerçeve, içte paspartu */
-.cerceve {
+.cerceve,
+.eser-gorseli {
   display: block;
   width: fit-content;
   padding: var(--paspartu-payi);
@@ -355,13 +364,154 @@ label {
 .eser-karti button {
   align-self: flex-start;
   margin-top: auto;
-  border-color: var(--metin);
+  border-color: currentColor;
   background-color: transparent;
-  color: var(--metin);
+  color: inherit;
   font-size: 0.875rem;
 }
 
 .daha-fazla {
   display: block;
   margin: var(--bosluk-xl) auto 0;
+}
+
+/* ---------- 8. Duvar renginde bölümler: eser detayı ve koleksiyon ---------- */
+.eser-detay,
+.koleksiyon {
+  /* Duvarın üzerinde soluk yazılar açık tonda olsun */
+  --soluk: var(--duvar-soluk);
+  margin-top: var(--bosluk-l);
+  padding: var(--bosluk-xl) var(--yan-bosluk);
+  background-color: var(--duvar);
+  color: var(--duvar-uzeri);
+}
+
+/* Yeşil düğme yeşil duvarda kaybolmasın */
+.koleksiyon-dugmesi,
+.bos-koleksiyon .dugme {
+  border-color: var(--duvar-uzeri);
+  background-color: var(--duvar-uzeri);
+  color: var(--duvar);
+}
+
+/* ---------- 9. Eser detayı ---------- */
+/* Yer varsa görsel ve bilgiler yan yana, yoksa alt alta */
+.eser {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  align-items: center;
+  gap: var(--bosluk-l) var(--bosluk-xl);
+}
+
+.eser-gorseli {
+  margin: 0;
+}
+
+/* Uzun tablolar ekrana sığsın */
+.eser-gorseli img {
+  max-height: 36rem;
+}
+
+.eser-gorseli figcaption {
+  padding: var(--bosluk-xl) var(--bosluk-m);
+  color: var(--cerceve-ahsap);
+}
+
+.eser-bilgileri h2 {
+  margin-bottom: var(--bosluk-m);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-style: italic;
+}
+
+.kunye {
+  display: grid;
+  gap: var(--bosluk-xs);
+  margin: 0 0 var(--bosluk-l);
+}
+
+.kunye div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: var(--bosluk-s);
+}
+
+.kunye dt {
+  color: var(--soluk);
+}
+
+.kunye dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 10. Koleksiyonum ---------- */
+/* Koleksiyondaki eserler duvara ahşap çerçeveyle asılır */
+.koleksiyon .paspartu {
+  border: 6px solid var(--cerceve-ahsap);
+}
+
+.koleksiyon .filtreler {
+  margin-bottom: var(--bosluk-l);
+}
+
+.bos-koleksiyon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bosluk-s);
+  padding: var(--bosluk-xl) var(--bosluk-m);
+  border: 1px solid var(--duvar-soluk);
+  text-align: center;
+}
+
+.bos-koleksiyon p {
+  margin: 0;
+  font-family: var(--yazi-baslik);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.dugme {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ---------- 11. Ziyaret formu ---------- */
+.ziyaret-formu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: var(--bosluk-xs) var(--bosluk-m);
+  max-width: 48rem;
+}
+
+.alan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-xs);
+}
+
+/* Mesaj kutusu bütün satırı kaplar */
+.alan-genis {
+  grid-column: 1 / -1;
+}
+
+.alan textarea {
+  resize: vertical;
+}
+
+/* Hata yazısının yeri hazır durur, mesaj çıkınca form kaymaz */
+.hata-mesaji {
+  min-height: 1.5rem;
+  margin: 0;
+  color: var(--hata);
+  font-size: 0.875rem;
+}
+
+.alan [aria-invalid="true"] {
+  border-color: var(--hata);
+}
+
+.ziyaret-formu button {
+  justify-self: start;
 }
