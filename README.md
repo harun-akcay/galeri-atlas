@@ -7,7 +7,7 @@
 
 ## Sitenin amacı
 
-Galeri Atlas, CEN303 dersinin final projesi olarak hazırlanan bir sanal sanat galerisidir. Art Institute of Chicago'nun açık API'sinden alınan kamu malı eserleri gösterir. Yalnızca HTML, CSS ve JavaScript ile yazılır; framework veya kütüphane kullanılmaz.
+Galeri Atlas, CEN303 dersinin final projesi olarak hazırlanan bir sanal sanat galerisidir. Cleveland Sanat Müzesi'nin (Cleveland Museum of Art) açık API'sinden alınan kamu malı eserleri gösterir. Yalnızca HTML, CSS ve JavaScript ile yazılır; framework veya kütüphane kullanılmaz.
 
 Bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.
 
@@ -26,7 +26,7 @@ Proje tamamlandığında dosya ve satır numaralarıyla eklenecek.
 
 ## Kullanılan API
 
-[Art Institute of Chicago API](https://api.artic.edu/docs/): anahtar gerektirmez. Yalnızca kamu malı eserler kullanılacaktır.
+[Cleveland Museum of Art Open Access API](https://openaccess-api.clevelandart.org/): anahtar gerektirmez. Yalnızca kamu malı eserler kullanılacaktır.
 
 ## Ekran görüntüleri
 
