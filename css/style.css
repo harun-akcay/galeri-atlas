@@ -135,3 +135,84 @@ textarea {
 label {
   font-weight: 600;
 }
+
+/* ---------- 3. Üst bölüm ve menü (Flexbox) ---------- */
+.ust-bolum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-s) var(--bosluk-m);
+  /* Geniş ekranda içerik, sayfanın geri kalanıyla aynı hizada başlar */
+  padding: var(--bosluk-s) max(var(--bosluk-m), calc((100% - var(--sayfa-genisligi)) / 2 + var(--bosluk-m)));
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-xs);
+  /* Logo solda kalır, menüyü ve tema düğmesini sağa iter */
+  margin-right: auto;
+  color: var(--metin);
+  font-family: var(--yazi-baslik);
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.logo img {
+  width: 2.25rem;
+}
+
+/* Menü düğmesi yalnızca telefonda gerekli */
+.menu-dugmesi {
+  display: none;
+}
+
+.ana-menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--bosluk-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ana-menu a {
+  display: flex;
+  align-items: center;
+  min-height: var(--dokunma-yuksekligi);
+  border-bottom: 2px solid transparent;
+  color: var(--soluk);
+  text-decoration: none;
+}
+
+/* Bulunduğumuz sayfanın bağlantısı */
+.ana-menu a[aria-current="page"] {
+  border-bottom-color: var(--metin);
+  color: var(--metin);
+  font-weight: 600;
+}
+
+.tema-dugmesi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dokunma-yuksekligi);
+  padding: 0;
+  border-color: var(--alan-cerceve);
+  background-color: transparent;
+  color: var(--metin);
+}
+
+/* ---------- 4. Alt bölüm ---------- */
+.alt-bolum {
+  padding: var(--bosluk-m) max(var(--bosluk-m), calc((100% - var(--sayfa-genisligi)) / 2 + var(--bosluk-m)));
+  border-top: 1px solid var(--cizgi);
+  color: var(--soluk);
+  font-size: 0.875rem;
+}
+
+.alt-bolum p {
+  margin: 0;
+}
