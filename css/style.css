@@ -155,7 +155,7 @@ label {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--bosluk-s) var(--bosluk-m);
+  gap: var(--bosluk-s) var(--bosluk-xs);
   padding: var(--bosluk-s) var(--yan-bosluk);
   border-bottom: 1px solid var(--cizgi);
 }
@@ -165,27 +165,43 @@ label {
   align-items: center;
   gap: var(--bosluk-xs);
   /* Logo solda kalır, menüyü ve tema düğmesini sağa iter */
+  min-height: var(--dokunma-yuksekligi);
   margin-right: auto;
   color: var(--metin);
   font-family: var(--yazi-baslik);
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 600;
   text-decoration: none;
 }
 
 .logo img {
-  width: 2.25rem;
+  width: 2rem;
 }
 
-/* Menü düğmesi yalnızca telefonda gerekli */
+/* Telefonda menü kapalı başlar, bu düğmeyle açılır */
 .menu-dugmesi {
+  order: 1;
+}
+
+/* Menü, düğmelerin altında kendi satırında duvar renginde açılır */
+.ana-menu {
   display: none;
+  /* Kenardan kenara uzansın: başlığın yan boşluklarını da kaplar */
+  flex-basis: calc(100% + 2 * var(--bosluk-m));
+  order: 2;
+  margin: 0 calc(-1 * var(--bosluk-m)) calc(-1 * var(--bosluk-s));
+  padding: var(--bosluk-xs) var(--bosluk-m) var(--bosluk-s);
+  background-color: var(--duvar);
+}
+
+/* JavaScript düğmenin aria-expanded değerini true yapınca menü görünür */
+.menu-dugmesi[aria-expanded="true"] + .ana-menu {
+  display: block;
 }
 
 .ana-menu ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--bosluk-m);
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -196,17 +212,21 @@ label {
   align-items: center;
   min-height: var(--dokunma-yuksekligi);
   border-bottom: 2px solid transparent;
-  color: var(--soluk);
+  color: var(--duvar-soluk);
   text-decoration: none;
 }
 
 /* Bulunduğumuz sayfanın bağlantısı */
 .ana-menu a[aria-current="page"] {
-  border-bottom-color: var(--metin);
-  color: var(--metin);
+  /* Alt çizgi yalnızca yazının altında kalsın */
+  width: fit-content;
+  border-bottom-color: var(--duvar-uzeri);
+  color: var(--duvar-uzeri);
   font-weight: 600;
 }
 
+/* Menü ve tema düğmeleri: yuvarlak, çerçeveli */
+.menu-dugmesi,
 .tema-dugmesi {
   display: flex;
   align-items: center;
@@ -236,7 +256,7 @@ label {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bosluk-l) var(--bosluk-xl);
-  padding: var(--bosluk-xl) var(--yan-bosluk);
+  padding: var(--bosluk-l) var(--yan-bosluk);
   background-color: var(--duvar);
   color: var(--duvar-uzeri);
 }
@@ -276,14 +296,14 @@ label {
 }
 
 .arama-formu input {
-  flex: 0 1 28rem;
+  flex: 1 1 10rem;
   min-width: 0;
   border-radius: 999px;
 }
 
 .filtre {
   display: flex;
-  flex: 0 1 13rem;
+  flex: 1 1 100%;
   flex-direction: column;
   gap: var(--bosluk-xs);
 }
@@ -299,8 +319,8 @@ label {
 /* ---------- 7. Eser ızgarası (Grid) ve kartlar ---------- */
 .eser-izgarasi {
   display: grid;
-  /* Her sütun en az 15rem; ekrana kaç tane sığarsa o kadar sütun olur */
-  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  /* Telefonda tek sütun; 600px ve 1024px'te sütun sayısı artar */
+  grid-template-columns: 1fr;
   gap: 3rem 2rem;
 }
 
@@ -381,7 +401,7 @@ label {
   /* Duvarın üzerinde soluk yazılar açık tonda olsun */
   --soluk: var(--duvar-soluk);
   margin-top: var(--bosluk-l);
-  padding: var(--bosluk-xl) var(--yan-bosluk);
+  padding: var(--bosluk-l) var(--yan-bosluk);
   background-color: var(--duvar);
   color: var(--duvar-uzeri);
 }
@@ -395,10 +415,10 @@ label {
 }
 
 /* ---------- 9. Eser detayı ---------- */
-/* Yer varsa görsel ve bilgiler yan yana, yoksa alt alta */
+/* Telefonda bilgiler görselin altında, geniş ekranda yanında */
 .eser {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  grid-template-columns: 1fr;
   align-items: center;
   gap: var(--bosluk-l) var(--bosluk-xl);
 }
@@ -480,7 +500,7 @@ label {
 /* ---------- 11. Ziyaret formu ---------- */
 .ziyaret-formu {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  grid-template-columns: 1fr;
   gap: var(--bosluk-xs) var(--bosluk-m);
   max-width: 48rem;
 }
@@ -514,4 +534,90 @@ label {
 
 .ziyaret-formu button {
   justify-self: start;
+}
+
+/* ---------- 12. Medya sorguları ---------- */
+/* Stiller önce telefon için yazıldı; bu sorgular geniş ekranlarda düzeni değiştirir. */
+
+/* Tablet: 600px ve üstü */
+@media (min-width: 600px) {
+  .ust-bolum {
+    column-gap: var(--bosluk-m);
+  }
+
+  .logo {
+    font-size: 1.5rem;
+  }
+
+  .logo img {
+    width: 2.25rem;
+  }
+
+  .eser-izgarasi {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Form alanları iki sütun */
+  .ziyaret-formu {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .arama-formu input {
+    flex: 0 1 28rem;
+  }
+
+  .filtre {
+    flex: 0 1 13rem;
+  }
+}
+
+/* Masaüstü: 1024px ve üstü */
+@media (min-width: 1024px) {
+  .eser-izgarasi {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Görsel ve künye yan yana */
+  .eser {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .salon-duvari,
+  .eser-detay,
+  .koleksiyon {
+    padding-block: var(--bosluk-xl);
+  }
+
+  /* Menü düğmesine gerek kalmaz, menü yatay ve hep açık */
+  .menu-dugmesi {
+    display: none;
+  }
+
+  .ana-menu {
+    display: block;
+    flex-basis: auto;
+    order: 0;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .ana-menu ul {
+    flex-direction: row;
+    gap: var(--bosluk-m);
+  }
+
+  .ana-menu a {
+    color: var(--soluk);
+  }
+
+  .ana-menu a[aria-current="page"] {
+    border-bottom-color: var(--metin);
+    color: var(--metin);
+  }
+
+  /* Tema düğmesi menünün sağında kalır */
+  .tema-dugmesi {
+    order: 1;
+  }
 }
