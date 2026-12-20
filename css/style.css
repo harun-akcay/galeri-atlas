@@ -1,0 +1,137 @@
+/* Yazı tipleri (Google Fonts): başlıklar Bodoni Moda, metinler Figtree */
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Figtree:wght@400;500;600&display=swap");
+
+/* ---------- 1. Değişkenler ---------- */
+:root {
+  /* Sayfa renkleri */
+  --zemin: #F4F4F1;
+  --yuzey: #FFFFFF;
+  --metin: #1A1C1B;
+  --soluk: #5A605D;
+  --cizgi: #DCDDD8;
+  --alan-cerceve: #B9BDB9;
+
+  /* Koyu yeşil müze duvarı */
+  --duvar: #23413B;
+  --duvar-uzeri: #F4F4F1;
+  --duvar-soluk: #C7D3CF;
+
+  /* Düğme ve bağlantılar */
+  --vurgu: #23413B;
+  --vurgu-uzeri: #F4F4F1;
+
+  /* Eserin etrafındaki beyaz paspartu */
+  --paspartu: #FFFFFF;
+
+  /* Tablo çerçeveleri: koyu ahşap ve pirinç */
+  --cerceve-ahsap: #2B2A27;
+  --cerceve-pirinc: #A88442;
+
+  /* Form ve durum mesajları */
+  --hata: #B3261E;
+  --basari: #2E6B3F;
+
+  /* Yazı tipleri */
+  --yazi-baslik: "Bodoni Moda", Georgia, serif;
+  --yazi-metin: "Figtree", system-ui, sans-serif;
+
+  /* Boşluklar */
+  --bosluk-xs: 0.5rem;
+  --bosluk-s: 1rem;
+  --bosluk-m: 1.5rem;
+  --bosluk-l: 2.5rem;
+  --bosluk-xl: 4rem;
+
+  /* Ölçüler */
+  --sayfa-genisligi: 75rem;
+  --dokunma-yuksekligi: 2.75rem;
+}
+
+/* ---------- 2. Temel stiller ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--zemin);
+  color: var(--metin);
+  font-family: var(--yazi-metin);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+main {
+  max-width: var(--sayfa-genisligi);
+  margin: 0 auto;
+  padding: var(--bosluk-l) var(--bosluk-m);
+}
+
+h1,
+h2 {
+  margin: 0 0 var(--bosluk-s);
+  font-family: var(--yazi-baslik);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+}
+
+h2 {
+  font-size: clamp(1.625rem, 3vw, 2rem);
+}
+
+p {
+  max-width: 65ch;
+  margin: 0 0 var(--bosluk-s);
+}
+
+a {
+  color: var(--vurgu);
+  text-underline-offset: 0.2em;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Form elemanları tarayıcının değil sitenin yazı tipini kullansın */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: var(--dokunma-yuksekligi);
+  padding: 0 var(--bosluk-m);
+  border: 1px solid var(--vurgu);
+  border-radius: 999px;
+  background-color: var(--vurgu);
+  color: var(--vurgu-uzeri);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+  min-height: var(--dokunma-yuksekligi);
+  padding: var(--bosluk-xs) var(--bosluk-s);
+  border: 1px solid var(--alan-cerceve);
+  border-radius: 8px;
+  background-color: var(--yuzey);
+}
+
+label {
+  font-weight: 600;
+}
