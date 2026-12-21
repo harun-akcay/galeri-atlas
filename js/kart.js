@@ -28,6 +28,11 @@ function paspartuOlustur(eser, detayAdresi) {
   gorsel.alt = eser.ad + ", " + eser.sanatci;
   gorsel.src = eser.gorsel;
 
+  // Görsel açılamazsa kırık resim simgesi yerine yazı gösterilir
+  gorsel.addEventListener("error", () => {
+    gorsel.replaceWith(ogeOlustur("span", "gorsel-yok", "Görsel yok"));
+  });
+
   baglanti.append(gorsel);
   return baglanti;
 }
@@ -71,6 +76,20 @@ function kartOlustur(eser) {
     paspartuOlustur(eser, detayAdresi),
     etiketOlustur(eser, detayAdresi),
     dugme
+  );
+
+  return kart;
+}
+
+// Eserler yüklenirken kartların yerini tutan boş (iskelet) kart
+function iskeletOlustur() {
+  const kart = ogeOlustur("div", "eser-karti iskelet");
+  // Ekran okuyucu boş kartları okumasın, "Eserler yükleniyor…" yazısı yeterli
+  kart.setAttribute("aria-hidden", "true");
+  kart.append(
+    ogeOlustur("div", "paspartu"),
+    ogeOlustur("div", "iskelet-satir"),
+    ogeOlustur("div", "iskelet-satir kisa")
   );
 
   return kart;
