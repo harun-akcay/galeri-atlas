@@ -19,6 +19,7 @@
   /* Düğme ve bağlantılar */
   --vurgu: #23413B;
   --vurgu-uzeri: #F4F4F1;
+  --vurgu-hover: #17302B;
 
   /* Eserin etrafındaki beyaz paspartu */
   --paspartu: #FFFFFF;
@@ -51,6 +52,28 @@
   --yan-bosluk: max(var(--bosluk-m), calc((100% - var(--sayfa-genisligi)) / 2 + var(--bosluk-m)));
 }
 
+/* Koyu tema: JavaScript body'ye "koyu" sınıfını ekleyince yalnızca renkler değişir */
+body.koyu {
+  --zemin: #141817;
+  --yuzey: #1D2321;
+  --metin: #E8EBE9;
+  --soluk: #A2AAA6;
+  --cizgi: #2C3432;
+  --alan-cerceve: #3F4946;
+  --duvar: #0F2420;
+  --duvar-uzeri: #E8EBE9;
+  --duvar-soluk: #B9C6C1;
+  --vurgu: #9CC3B6;
+  --vurgu-uzeri: #10201C;
+  --vurgu-hover: #B7D6CC;
+  --paspartu: #E4E5E1;
+  --hata: #F2A09A;
+  --basari: #8FCBA0;
+
+  /* Açılır liste oku ve takvim simgesi gibi tarayıcı parçaları da koyu olsun */
+  color-scheme: dark;
+}
+
 /* ---------- 2. Temel stiller ---------- */
 *,
 *::before,
@@ -59,6 +82,8 @@
 }
 
 body {
+  /* Klavye odağı halkasının rengi */
+  --odak: var(--vurgu);
   margin: 0;
   background-color: var(--zemin);
   color: var(--metin);
@@ -619,5 +644,111 @@ label {
   /* Tema düğmesi menünün sağında kalır */
   .tema-dugmesi {
     order: 1;
+  }
+}
+
+/* ---------- 13. Hover, odak ve geçişler ---------- */
+a,
+button,
+input,
+select,
+textarea,
+.paspartu {
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Klavyeyle gezerken seçili öğenin çevresinde halka görünür */
+:focus-visible {
+  outline: 3px solid var(--odak);
+  outline-offset: 3px;
+}
+
+/* Yeşil duvarda yeşil halka görünmez, açık renk kullanılır */
+.salon-duvari,
+.eser-detay,
+.koleksiyon,
+.ana-menu {
+  --odak: var(--duvar-uzeri);
+}
+
+::placeholder {
+  color: var(--soluk);
+  opacity: 1;
+}
+
+/* Hover yalnızca fare olan cihazlarda; telefonda dokununca takılı kalmaz */
+@media (hover: hover) {
+  button:hover,
+  .dugme:hover {
+    border-color: var(--vurgu-hover);
+    background-color: var(--vurgu-hover);
+  }
+
+  .koleksiyon-dugmesi:hover,
+  .bos-koleksiyon .dugme:hover {
+    border-color: var(--duvar-soluk);
+    background-color: var(--duvar-soluk);
+  }
+
+  /* İçi boş düğmelerin yalnızca çerçevesi kalınlaşır */
+  .eser-karti button:hover,
+  .menu-dugmesi:hover,
+  .tema-dugmesi:hover {
+    border-color: currentColor;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--soluk);
+  }
+
+  .ana-menu a:hover {
+    color: var(--duvar-uzeri);
+  }
+
+  /* Kart yerinden oynamaz: ince pirinç çerçeve ve altı çizili eser adı */
+  .eser-karti:hover .paspartu {
+    box-shadow: 0 0 0 2px var(--cerceve-pirinc);
+  }
+
+  .eser-karti:hover .eser-adi a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+}
+
+/* Yatay menü açık zeminde durur, renkleri ona göre */
+@media (min-width: 1024px) {
+  .ana-menu {
+    --odak: var(--vurgu);
+  }
+
+  .ana-menu a:hover {
+    color: var(--metin);
+  }
+}
+
+/* Sayfadaki tek animasyon: giriş duvarındaki eserin asılması */
+@keyframes duvara-as {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+}
+
+.salon-duvari .cerceve {
+  animation: duvara-as 0.7s ease-out;
+}
+
+/* Hareketi azaltmak isteyen kullanıcılar için hepsi kapanır */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
