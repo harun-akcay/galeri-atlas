@@ -208,6 +208,22 @@ label {
   order: 1;
 }
 
+/* Düğmelerdeki çizgi simgeler (SVG): rengi düğmenin yazı renginden alır */
+.simge {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+/* Menü kapalıyken üç çizgi, açıkken çarpı görünür */
+.menu-dugmesi[aria-expanded="false"] .menu-carpisi,
+.menu-dugmesi[aria-expanded="true"] .menu-cizgileri {
+  display: none;
+}
+
 /* Menü, düğmelerin altında kendi satırında duvar renginde açılır */
 .ana-menu {
   display: none;
