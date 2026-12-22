@@ -1,5 +1,46 @@
 // Dört sayfada da çalışan ortak kod
 
+/* ---------- localStorage ---------- */
+// Kaydedilmiş değeri okur; kayıt yoksa ya da bozuksa varsayilan döner
+function kayitOku(anahtar, varsayilan) {
+  try {
+    const metin = localStorage.getItem(anahtar);
+    return metin === null ? varsayilan : JSON.parse(metin);
+  } catch (hata) {
+    return varsayilan;
+  }
+}
+
+// Değeri JSON metnine çevirip kaydeder. Tarayıcı kayda izin vermiyorsa
+// site yine çalışır, yalnızca tercih hatırlanmaz.
+function kayitYaz(anahtar, deger) {
+  try {
+    localStorage.setItem(anahtar, JSON.stringify(deger));
+  } catch (hata) {
+    console.warn("Kaydedilemedi:", anahtar);
+  }
+}
+
+/* ---------- Koyu tema ---------- */
+const temaDugmesi = document.getElementById("tema-dugmesi");
+
+// Renkler CSS'te body.koyu altında; burada yalnızca sınıf eklenip çıkarılır
+function temayiUygula(tema) {
+  const koyu = tema === "koyu";
+  document.body.classList.toggle("koyu", koyu);
+  temaDugmesi.setAttribute("aria-pressed", String(koyu));
+}
+
+// Daha önce seçim yapılmadıysa cihazın açık/koyu tercihi kullanılır
+const cihazTemasi = window.matchMedia("(prefers-color-scheme: dark)").matches ? "koyu" : "acik";
+temayiUygula(kayitOku("tema", cihazTemasi));
+
+temaDugmesi.addEventListener("click", () => {
+  const yeniTema = document.body.classList.contains("koyu") ? "acik" : "koyu";
+  temayiUygula(yeniTema);
+  kayitYaz("tema", yeniTema);
+});
+
 /* ---------- Mobil menü ---------- */
 const menuDugmesi = document.getElementById("menu-dugmesi");
 

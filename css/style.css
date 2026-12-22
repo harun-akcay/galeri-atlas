@@ -74,6 +74,11 @@ body.koyu {
   color-scheme: dark;
 }
 
+/* Sayfanın kaydırma çubuğu rengini html öğesinden alır */
+:root:has(body.koyu) {
+  color-scheme: dark;
+}
+
 /* ---------- 2. Temel stiller ---------- */
 *,
 *::before,
@@ -216,6 +221,11 @@ label {
   stroke: currentColor;
   stroke-width: 1.75;
   stroke-linecap: round;
+}
+
+.simge-dolu {
+  fill: currentColor;
+  stroke: none;
 }
 
 /* Menü kapalıyken üç çizgi, açıkken çarpı görünür */
