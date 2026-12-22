@@ -53,9 +53,10 @@ function eseriSadelestir(kayit) {
   };
 }
 
-// Eser listesini getirir. arama boşsa bütün koleksiyondan, doluysa eşleşenlerden.
+// Eser listesini getirir. Verilmeyen seçenek listeyi daraltmaz.
+// arama: aranan metin, tur: API'deki tür adı, donem: DONEMLER dizisinin bir öğesi
 // atla: baştan kaç eserin atlanacağı ("Daha fazla göster" için)
-async function eserleriGetir(arama = "", atla = 0) {
+async function eserleriGetir({ arama = "", tur = "", donem = {}, atla = 0 } = {}) {
   // URLSearchParams boşluk ve Türkçe harfleri adrese uygun hale getirir
   const parametreler = new URLSearchParams({
     cc0: 1,
@@ -67,6 +68,18 @@ async function eserleriGetir(arama = "", atla = 0) {
 
   if (arama) {
     parametreler.set("q", arama);
+  }
+
+  if (tur) {
+    parametreler.set("type", tur);
+  }
+
+  if (donem.ilkYil !== undefined) {
+    parametreler.set("created_after", donem.ilkYil);
+  }
+
+  if (donem.sonYil !== undefined) {
+    parametreler.set("created_before", donem.sonYil);
   }
 
   const sonuc = await veriGetir(API_ADRESI + "?" + parametreler);
