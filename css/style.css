@@ -633,6 +633,21 @@ label {
   justify-self: start;
 }
 
+/* Form gönderilince onun yerine gelen teşekkür kutusu */
+.tesekkur {
+  max-width: 48rem;
+  border-color: var(--basari);
+}
+
+.tesekkur p {
+  margin: 0;
+  font-size: 1.25rem;
+  /* Çok uzun bir ad kutudan taşmasın */
+  overflow-wrap: anywhere;
+  /* Odak buraya JavaScript ile gelir, tıklanan bir öğe değil */
+  outline: none;
+}
+
 /* ---------- 12. Medya sorguları ---------- */
 /* Stiller önce telefon için yazıldı; bu sorgular geniş ekranlarda düzeni değiştirir. */
 

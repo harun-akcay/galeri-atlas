@@ -2,7 +2,11 @@
 // hatayı ilgili alanın hemen altına yazar
 
 const ziyaretFormu = document.getElementById("ziyaret-formu");
+const adAlani = document.getElementById("ad-soyad");
 const tarihAlani = document.getElementById("tarih");
+const tesekkurKutusu = document.getElementById("tesekkur");
+const tesekkurMesaji = document.getElementById("tesekkur-mesaji");
+const yeniTalepDugmesi = document.getElementById("yeni-talep");
 
 // Bugünün tarihi, tarih alanının kullandığı biçimde: 2026-12-22
 function bugununTarihi() {
@@ -78,6 +82,31 @@ function alaniKontrolEt(alan) {
   return !hata;
 }
 
+// 2026-12-25 → 25 Aralık 2026
+function tarihiYaz(deger) {
+  const [yil, ay, gun] = deger.split("-").map(Number);
+
+  return new Date(yil, ay - 1, gun).toLocaleDateString("tr-TR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+// Formu gizleyip yerine teşekkür kutusunu gösterir
+function tesekkurGoster() {
+  const ad = adAlani.value.trim();
+  const tarih = tarihiYaz(tarihAlani.value);
+
+  // Adı kullanıcı yazdığı için textContent: HTML yazılsa bile düz metin kalır
+  tesekkurMesaji.textContent = `Teşekkürler ${ad}, ${tarih} için tur talebin alındı.`;
+  ziyaretFormu.hidden = true;
+  tesekkurKutusu.hidden = false;
+
+  // Ekran okuyucu mesajı okusun, telefonda da mesaj ekrana gelsin
+  tesekkurMesaji.focus();
+}
+
 // Tarayıcının kendi uyarı balonları yerine bizim mesajlarımız çıksın.
 // HTML'deki required, min gibi nitelikler JavaScript kapalıyken çalışır.
 ziyaretFormu.noValidate = true;
@@ -95,7 +124,18 @@ ziyaretFormu.addEventListener("submit", (olay) => {
   // Kullanıcı düzeltmeye ilk hatalı alandan başlasın
   if (hatalilar.length > 0) {
     hatalilar[0].focus();
+    return;
   }
+
+  tesekkurGoster();
+});
+
+// Boş formu yeniden açar
+yeniTalepDugmesi.addEventListener("click", () => {
+  ziyaretFormu.reset();
+  tesekkurKutusu.hidden = true;
+  ziyaretFormu.hidden = false;
+  adAlani.focus();
 });
 
 // Hatalı alan düzeltilirken mesaj hemen güncellenir
