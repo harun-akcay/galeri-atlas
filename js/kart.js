@@ -17,6 +17,26 @@ function ogeOlustur(etiket, sinif, yazi) {
   return oge;
 }
 
+// Simgelerin çizgileri, 24×24'lük bir alanda
+const ARTI_SIMGESI = "M12 5v14M5 12h14";
+
+// Satır içi SVG simgesi oluşturur. SVG öğeleri HTML'den ayrı bir ad alanında
+// olduğu için createElement değil createElementNS gerekir.
+function simgeOlustur(cizgi) {
+  const SVG_ALANI = "http://www.w3.org/2000/svg";
+  const simge = document.createElementNS(SVG_ALANI, "svg");
+  const yol = document.createElementNS(SVG_ALANI, "path");
+
+  simge.setAttribute("class", "simge");
+  simge.setAttribute("viewBox", "0 0 24 24");
+  // Düğmenin yazısı yeterli, ekran okuyucu simgeyi okumasın
+  simge.setAttribute("aria-hidden", "true");
+  yol.setAttribute("d", cizgi);
+  simge.append(yol);
+
+  return simge;
+}
+
 // Paspartu içindeki görsel; tıklanınca detay sayfasına gider
 function paspartuOlustur(eser, detayAdresi) {
   const baglanti = ogeOlustur("a", "paspartu");
@@ -68,8 +88,9 @@ function etiketOlustur(eser, detayAdresi) {
 function kartOlustur(eser) {
   const detayAdresi = "eser.html?id=" + encodeURIComponent(eser.id);
 
-  const dugme = ogeOlustur("button", "", "Koleksiyona ekle");
+  const dugme = ogeOlustur("button");
   dugme.type = "button";
+  dugme.append(simgeOlustur(ARTI_SIMGESI), ogeOlustur("span", "", "Koleksiyona ekle"));
 
   const kart = ogeOlustur("article", "eser-karti");
   kart.append(
