@@ -518,8 +518,15 @@ label {
   color: var(--duvar-uzeri);
 }
 
+/* Detay sayfası doğrudan yeşil duvarla başlar, üstte boş şerit kalmaz */
+main > .eser-detay:first-child {
+  margin-top: 0;
+}
+
 /* Yeşil düğme yeşil duvarda kaybolmasın */
 .koleksiyon-dugmesi,
+.eser-secenekleri .dugme,
+.eser-secenekleri button,
 .bos-koleksiyon .dugme {
   border-color: var(--duvar-uzeri);
   background-color: var(--duvar-uzeri);
@@ -545,14 +552,41 @@ label {
 }
 
 .eser-gorseli figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 18rem;
   padding: var(--bosluk-xl) var(--bosluk-m);
   color: var(--cerceve-ahsap);
 }
 
-.eser-bilgileri h2 {
+.eser-bilgileri h1 {
   margin-bottom: var(--bosluk-m);
   font-size: clamp(2rem, 4vw, 2.75rem);
   font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+/* Eser gelmeden önce ya da bulunamayınca: tek sütunda ortalı mesaj */
+.eser-yok {
+  grid-template-columns: 1fr;
+  min-height: 24rem;
+  text-align: center;
+}
+
+.eser-yok h1 {
+  font-style: normal;
+}
+
+.eser-yok p {
+  margin-inline: auto;
+}
+
+.eser-secenekleri {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--bosluk-s);
 }
 
 .kunye {
@@ -705,7 +739,7 @@ label {
   }
 
   /* Görsel ve künye yan yana */
-  .eser {
+  .eser:not(.eser-yok) {
     grid-template-columns: repeat(2, 1fr);
   }
 

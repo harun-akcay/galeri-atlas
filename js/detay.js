@@ -1,0 +1,110 @@
+// Eser detayı sayfası: adresteki kimliğe göre eseri getirir ve gösterir.
+// Örnek adres: eser.html?id=135299
+
+const eserKutusu = document.getElementById("eser");
+const eserGorseli = document.getElementById("eser-gorseli");
+const eserAdi = document.getElementById("eser-adi");
+const durumMesaji = document.getElementById("durum-mesaji");
+const kunye = document.getElementById("kunye");
+const koleksiyonDugmesi = document.getElementById("koleksiyon-dugmesi");
+const tekrarDeneDugmesi = document.getElementById("tekrar-dene");
+const galeriyeDon = document.getElementById("galeriye-don");
+
+const eserKimligi = new URLSearchParams(location.search).get("id");
+
+// Eser yokken görünen hal: başlık, mesaj ve istenen düğmeler
+function durumGoster(baslik, mesaj, { tekrarDene = false, galeriBaglantisi = false } = {}) {
+  eserKutusu.classList.add("eser-yok");
+  eserAdi.textContent = baslik;
+  durumMesaji.textContent = mesaj;
+  tekrarDeneDugmesi.hidden = !tekrarDene;
+  galeriyeDon.hidden = !galeriBaglantisi;
+}
+
+// Künyedeki bir satırı doldurur; bilgisi olmayan satır gizlenir
+function kunyeSatiriYaz(id, yazi) {
+  const deger = document.getElementById(id);
+  deger.textContent = yazi;
+  deger.parentElement.hidden = !yazi;
+}
+
+function kunyeyiDoldur(eser) {
+  let sanatci = "Bilinmiyor";
+
+  if (eser.sanatciBelli) {
+    sanatci = eser.uyruk ? `${eser.sanatci} (${eser.uyruk})` : eser.sanatci;
+  }
+
+  kunyeSatiriYaz("eser-sanatci", sanatci);
+  kunyeSatiriYaz("eser-yil", eser.yil);
+  kunyeSatiriYaz("eser-teknik", eser.teknik);
+  kunyeSatiriYaz("eser-bolum", eser.bolum);
+  kunyeSatiriYaz("eser-olcu", eser.olcu);
+  kunyeSatiriYaz("eser-koken", eser.koken);
+}
+
+// Görsel inene kadar çerçevenin içinde yazı durur, böylece boş kare görünmez
+function gorseliGoster(eser) {
+  if (!eser.gorsel) {
+    eserGorseli.replaceChildren(ogeOlustur("figcaption", "", "Bu eserin görseli yok."));
+    return;
+  }
+
+  const yazi = ogeOlustur("figcaption", "", "Görsel yükleniyor…");
+  eserGorseli.replaceChildren(yazi);
+
+  const gorsel = document.createElement("img");
+  gorsel.alt = eser.ad + ", " + eser.sanatci;
+  gorsel.addEventListener("load", () => eserGorseli.replaceChildren(gorsel));
+  gorsel.addEventListener("error", () => {
+    yazi.textContent = "Görsel açılamadı.";
+  });
+  gorsel.src = eser.gorsel;
+}
+
+function eseriGoster(eser) {
+  document.title = eser.ad + " | Galeri Atlas";
+  eserKutusu.classList.remove("eser-yok");
+  eserAdi.textContent = eser.ad;
+  durumMesaji.textContent = "";
+  tekrarDeneDugmesi.hidden = true;
+  galeriyeDon.hidden = true;
+
+  kunyeyiDoldur(eser);
+  gorseliGoster(eser);
+  eserGorseli.hidden = false;
+  kunye.hidden = false;
+  koleksiyonDugmesi.hidden = false;
+}
+
+function bulunamadiGoster() {
+  durumGoster("Eser bulunamadı", "Bu adreste bir eser yok. Galeriden başka bir eser seçebilirsin.", { galeriBaglantisi: true });
+}
+
+async function eseriYukle() {
+  durumGoster("Eser yükleniyor…", "");
+
+  try {
+    eseriGoster(await eserGetir(eserKimligi));
+  } catch (hata) {
+    console.error(hata);
+
+    if (hata.durumKodu === 404) {
+      bulunamadiGoster();
+    } else {
+      durumGoster("Eser açılamadı", "İnternet bağlantını kontrol edip tekrar dene.", { tekrarDene: true, galeriBaglantisi: true });
+    }
+  }
+}
+
+tekrarDeneDugmesi.addEventListener("click", eseriYukle);
+
+// Kimlik yoksa HTML'deki "Henüz eser seçilmedi" yazısı olduğu gibi kalır.
+// Müzenin kimlikleri yalnızca rakamdır; başka bir şey için istek atılmaz.
+if (eserKimligi) {
+  if (/^\d+$/.test(eserKimligi)) {
+    eseriYukle();
+  } else {
+    bulunamadiGoster();
+  }
+}

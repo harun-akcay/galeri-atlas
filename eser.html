@@ -8,6 +8,9 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/ortak.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/kart.js" defer></script>
+  <script src="js/detay.js" defer></script>
 </head>
 <body>
   <header class="ust-bolum">
@@ -40,55 +43,54 @@
   </header>
 
   <main>
-    <section class="giris" aria-labelledby="sayfa-basligi">
-      <h1 id="sayfa-basligi">Eser Detayı</h1>
-      <p>Galeriden seçtiğin eserin görseli ve künye bilgileri.</p>
-    </section>
-
     <section class="eser-detay" aria-labelledby="eser-adi">
-      <!-- Yükleniyor ve hata mesajları -->
-      <p id="durum-mesaji" class="durum-mesaji" role="status"></p>
-
-      <article id="eser" class="eser">
+      <!-- Eser gelene kadar yalnızca başlık, mesaj ve bağlantı görünür -->
+      <article id="eser" class="eser eser-yok">
         <!-- Büyük görsel JavaScript ile eklenecek -->
-        <figure id="eser-gorseli" class="eser-gorseli">
-          <figcaption>Eserin görseli burada gösterilecek.</figcaption>
-        </figure>
+        <figure id="eser-gorseli" class="eser-gorseli" hidden></figure>
 
         <div class="eser-bilgileri">
-          <h2 id="eser-adi">Henüz eser seçilmedi</h2>
-          <dl class="kunye">
+          <h1 id="eser-adi">Henüz eser seçilmedi</h1>
+          <!-- Yükleniyor ve hata mesajları -->
+          <p id="durum-mesaji" class="durum-mesaji" role="status">Galeriden bir esere tıklayınca görseli ve künyesi burada görünür.</p>
+
+          <dl id="kunye" class="kunye" hidden>
             <div>
               <dt>Sanatçı</dt>
-              <dd id="eser-sanatci">—</dd>
+              <dd id="eser-sanatci"></dd>
             </div>
             <div>
               <dt>Yıl</dt>
-              <dd id="eser-yil">—</dd>
+              <dd id="eser-yil"></dd>
             </div>
             <div>
               <dt>Teknik</dt>
-              <dd id="eser-teknik">—</dd>
+              <dd id="eser-teknik"></dd>
             </div>
             <div>
               <dt>Bölüm</dt>
-              <dd id="eser-bolum">—</dd>
+              <dd id="eser-bolum"></dd>
             </div>
             <div>
               <dt>Ölçü</dt>
-              <dd id="eser-olcu">—</dd>
+              <dd id="eser-olcu"></dd>
             </div>
             <div>
               <dt>Köken</dt>
-              <dd id="eser-koken">—</dd>
+              <dd id="eser-koken"></dd>
             </div>
           </dl>
-          <button type="button" id="koleksiyon-dugmesi" class="koleksiyon-dugmesi" aria-pressed="false">Koleksiyona ekle</button>
+          <button type="button" id="koleksiyon-dugmesi" class="koleksiyon-dugmesi" aria-pressed="false" hidden>Koleksiyona ekle</button>
+
+          <div class="eser-secenekleri">
+            <button type="button" id="tekrar-dene" hidden>Tekrar dene</button>
+            <a id="galeriye-don" class="dugme" href="index.html">Galeriye dön</a>
+          </div>
         </div>
       </article>
     </section>
 
-    <section class="diger-eserler" aria-labelledby="diger-eserler-basligi">
+    <section id="diger-eserler-bolumu" class="diger-eserler" aria-labelledby="diger-eserler-basligi" hidden>
       <h2 id="diger-eserler-basligi">Sanatçının diğer eserleri</h2>
       <!-- Eser kartları JavaScript ile eklenecek -->
       <div id="diger-eserler" class="eser-izgarasi"></div>

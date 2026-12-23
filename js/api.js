@@ -15,7 +15,10 @@ async function veriGetir(adres) {
   const yanit = await fetch(adres);
 
   if (!yanit.ok) {
-    throw new Error("API hatası: " + yanit.status);
+    const hata = new Error("API hatası: " + yanit.status);
+    // Detay sayfası "eser yok" (404) ile bağlantı sorununu buradan ayırır
+    hata.durumKodu = yanit.status;
+    throw hata;
   }
 
   return yanit.json();
@@ -41,6 +44,8 @@ function eseriSadelestir(kayit) {
     ad: kayit.title || "Adsız eser",
     // Bazı eserlerin sanatçısı bilinmiyor; onun yerine kökeni yazıyoruz
     sanatci: sanatci || koken || "Bilinmeyen sanatçı",
+    // Yukarıdaki yazı gerçek bir sanatçı adı mı, yoksa yerine yazılan köken mi?
+    sanatciBelli: sanatci !== "",
     uyruk: uyruk,
     yil: kayit.creation_date || "",
     baslangicYili: kayit.creation_date_earliest,
