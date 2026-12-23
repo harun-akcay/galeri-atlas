@@ -19,6 +19,7 @@ function ogeOlustur(etiket, sinif, yazi) {
 
 // Simgelerin çizgileri, 24×24'lük bir alanda
 const ARTI_SIMGESI = "M12 5v14M5 12h14";
+const ONAY_SIMGESI = "M5 12.5l4.5 4.5L19 7.5";
 
 // Satır içi SVG simgesi oluşturur. SVG öğeleri HTML'den ayrı bir ad alanında
 // olduğu için createElement değil createElementNS gerekir.
@@ -84,13 +85,54 @@ function etiketOlustur(eser, detayAdresi) {
   return etiket;
 }
 
+/* ---------- Koleksiyon düğmesi ---------- */
+// Düğmenin yazısını ve simgesini eserin koleksiyonda olup olmadığına göre ayarlar.
+// Karttaki düğmede simge var, detay sayfasındakinde yalnızca yazı.
+function koleksiyonDugmesiniGuncelle(dugme) {
+  const ekli = koleksiyondaMi(Number(dugme.dataset.eserId));
+  const yazi = dugme.querySelector("span") || dugme;
+
+  yazi.textContent = ekli ? "Koleksiyona eklendi" : "Koleksiyona ekle";
+  dugme.querySelector("path")?.setAttribute("d", ekli ? ONAY_SIMGESI : ARTI_SIMGESI);
+  dugme.setAttribute("aria-pressed", String(ekli));
+  dugme.title = ekli ? "Çıkarmak için tekrar bas" : "";
+}
+
+// Düğmeyi verilen esere bağlar: her basışta eser eklenir ya da çıkarılır
+function koleksiyonDugmesiniBagla(dugme, eser) {
+  dugme.dataset.eserId = eser.id;
+  koleksiyonDugmesiniGuncelle(dugme);
+
+  dugme.addEventListener("click", () => {
+    const onceEkliydi = koleksiyondaMi(eser.id);
+    koleksiyonuDegistir(eser);
+    koleksiyonDugmesiniGuncelle(dugme);
+
+    // Tarayıcı kayda izin vermediyse durum değişmez; kullanıcı bunu bilsin
+    if (koleksiyondaMi(eser.id) === onceEkliydi) {
+      (dugme.querySelector("span") || dugme).textContent = "Kaydedilemedi";
+    }
+  });
+}
+
+function butunDugmeleriGuncelle() {
+  document.querySelectorAll("[data-eser-id]").forEach(koleksiyonDugmesiniGuncelle);
+}
+
+// Koleksiyon başka sekmede ya da detay sayfasında değişmiş olabilir:
+// storage diğer sekmeden, pageshow tarayıcının geri tuşundan sonra çalışır
+window.addEventListener("storage", butunDugmeleriGuncelle);
+window.addEventListener("pageshow", butunDugmeleriGuncelle);
+
+/* ---------- Kart ---------- */
 // Parçaları birleştirip kartın tamamını döndürür
 function kartOlustur(eser) {
   const detayAdresi = "eser.html?id=" + encodeURIComponent(eser.id);
 
   const dugme = ogeOlustur("button");
   dugme.type = "button";
-  dugme.append(simgeOlustur(ARTI_SIMGESI), ogeOlustur("span", "", "Koleksiyona ekle"));
+  dugme.append(simgeOlustur(ARTI_SIMGESI), ogeOlustur("span"));
+  koleksiyonDugmesiniBagla(dugme, eser);
 
   const kart = ogeOlustur("article", "eser-karti");
   kart.append(

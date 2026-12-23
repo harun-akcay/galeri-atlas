@@ -72,6 +72,7 @@ function eseriGoster(eser) {
 
   kunyeyiDoldur(eser);
   gorseliGoster(eser);
+  koleksiyonDugmesiniBagla(koleksiyonDugmesi, eser);
   eserGorseli.hidden = false;
   kunye.hidden = false;
   koleksiyonDugmesi.hidden = false;

@@ -21,6 +21,28 @@ function kayitYaz(anahtar, deger) {
   }
 }
 
+/* ---------- Koleksiyon ---------- */
+// Koleksiyon, eser nesnelerinden oluşan bir dizi olarak saklanır. Eserin yalnızca
+// kimliği değil tamamı kaydedilir, Koleksiyonum sayfası API'ye sormadan çizebilsin.
+function koleksiyonuOku() {
+  const kayit = kayitOku("koleksiyon", []);
+  return Array.isArray(kayit) ? kayit.filter((eser) => eser && eser.id) : [];
+}
+
+function koleksiyondaMi(id) {
+  return koleksiyonuOku().some((eser) => eser.id === id);
+}
+
+// Eser koleksiyonda yoksa ekler, varsa çıkarır
+function koleksiyonuDegistir(eser) {
+  const koleksiyon = koleksiyonuOku();
+  const yeniKoleksiyon = koleksiyondaMi(eser.id)
+    ? koleksiyon.filter((kayitli) => kayitli.id !== eser.id)
+    : [...koleksiyon, eser];
+
+  kayitYaz("koleksiyon", yeniKoleksiyon);
+}
+
 /* ---------- Koyu tema ---------- */
 const temaDugmesi = document.getElementById("tema-dugmesi");
 
