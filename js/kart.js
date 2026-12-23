@@ -19,6 +19,7 @@ function ogeOlustur(etiket, sinif, yazi) {
 
 // Simgelerin çizgileri, 24×24'lük bir alanda
 const ARTI_SIMGESI = "M12 5v14M5 12h14";
+const EKSI_SIMGESI = "M5 12h14";
 const ONAY_SIMGESI = "M5 12.5l4.5 4.5L19 7.5";
 
 // Satır içi SVG simgesi oluşturur. SVG öğeleri HTML'den ayrı bir ad alanında
@@ -86,6 +87,15 @@ function etiketOlustur(eser, detayAdresi) {
 }
 
 /* ---------- Koleksiyon düğmesi ---------- */
+// Karttaki çerçevesiz düğme: solda simge, yanında yazı
+function kartDugmesiOlustur(cizgi, yazi) {
+  const dugme = ogeOlustur("button");
+  dugme.type = "button";
+  dugme.append(simgeOlustur(cizgi), ogeOlustur("span", "", yazi));
+
+  return dugme;
+}
+
 // Düğmenin yazısını ve simgesini eserin koleksiyonda olup olmadığına göre ayarlar.
 // Karttaki düğmede simge var, detay sayfasındakinde yalnızca yazı.
 function koleksiyonDugmesiniGuncelle(dugme) {
@@ -125,20 +135,24 @@ window.addEventListener("storage", butunDugmeleriGuncelle);
 window.addEventListener("pageshow", butunDugmeleriGuncelle);
 
 /* ---------- Kart ---------- */
-// Parçaları birleştirip kartın tamamını döndürür
-function kartOlustur(eser) {
-  const detayAdresi = "eser.html?id=" + encodeURIComponent(eser.id);
-
-  const dugme = ogeOlustur("button");
-  dugme.type = "button";
-  dugme.append(simgeOlustur(ARTI_SIMGESI), ogeOlustur("span"));
+// Galeri kartındaki düğme eseri koleksiyona ekler
+function eklemeDugmesiOlustur(eser) {
+  const dugme = kartDugmesiOlustur(ARTI_SIMGESI, "Koleksiyona ekle");
   koleksiyonDugmesiniBagla(dugme, eser);
+
+  return dugme;
+}
+
+// Parçaları birleştirip kartın tamamını döndürür.
+// dugmeOlustur: kartın altındaki düğmeyi hazırlayan fonksiyon
+function kartOlustur(eser, dugmeOlustur = eklemeDugmesiOlustur) {
+  const detayAdresi = "eser.html?id=" + encodeURIComponent(eser.id);
 
   const kart = ogeOlustur("article", "eser-karti");
   kart.append(
     paspartuOlustur(eser, detayAdresi),
     etiketOlustur(eser, detayAdresi),
-    dugme
+    dugmeOlustur(eser)
   );
 
   return kart;

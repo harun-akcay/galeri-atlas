@@ -8,6 +8,8 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/ortak.js" defer></script>
+  <script src="js/kart.js" defer></script>
+  <script src="js/koleksiyon.js" defer></script>
 </head>
 <body>
   <header class="ust-bolum">
@@ -46,16 +48,19 @@
     </section>
 
     <section class="koleksiyon" aria-labelledby="koleksiyon-basligi">
-      <h2 id="koleksiyon-basligi">Eklediğin eserler</h2>
+      <h2 id="koleksiyon-basligi" tabindex="-1">Eklediğin eserler</h2>
 
-      <div class="filtreler">
+      <div id="koleksiyon-filtreleri" class="filtreler" hidden>
         <div class="filtre">
           <label for="sanatci-filtresi">Sanatçı</label>
-          <select id="sanatci-filtresi" name="sanatci">
+          <select id="sanatci-filtresi" name="sanatci" autocomplete="off">
             <option value="">Tüm sanatçılar</option>
           </select>
         </div>
       </div>
+
+      <!-- Eser sayısı ve çıkarılan eserin adı -->
+      <p id="durum-mesaji" class="durum-mesaji" role="status"></p>
 
       <!-- Koleksiyon boşken görünür -->
       <div id="bos-koleksiyon" class="bos-koleksiyon">

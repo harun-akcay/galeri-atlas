@@ -100,7 +100,7 @@ function eserleriGoster() {
     ? [...yuklenenEserler].sort(siralama.karsilastir)
     : yuklenenEserler;
 
-  eserIzgarasi.replaceChildren(...eserler.map(kartOlustur));
+  eserIzgarasi.replaceChildren(...eserler.map((eser) => kartOlustur(eser)));
   dahaFazlaDugmesi.textContent = "Daha fazla göster";
   // Bütün sonuçlar geldiyse düğmeye gerek kalmaz
   dahaFazlaDugmesi.hidden = yuklenenEserler.length >= toplamEser;
