@@ -1,4 +1,4 @@
-// Ana sayfa: API'den gelen tabloları ızgaraya yerleştirir ve
+// Ana sayfa: API'den gelen tabloları sıra sıra dizer, kaydırdıkça yenilerini ister ve
 // yükleniyor, hata, boş sonuç durumlarını gösterir
 
 const aramaFormu = document.getElementById("arama-formu");
@@ -11,8 +11,15 @@ const durumKutusu = document.getElementById("durum");
 const durumMesaji = document.getElementById("durum-mesaji");
 const tekrarDeneDugmesi = document.getElementById("tekrar-dene");
 const dahaFazlaDugmesi = document.getElementById("daha-fazla");
+const sergiSonu = document.getElementById("sergi-sonu");
+const rastgeleDugmesi = document.getElementById("rastgele");
 
-const ISKELET_SAYISI = 8;
+// Yüklenirken görünen boş kartların oranları (en / boy)
+const ISKELET_ORANLARI = [0.8, 1.3, 1.5, 0.75, 1.2, 0.8, 1, 1.4];
+
+// Bu kadar tablodan sonra yenileri kendiliğinden gelmez, düğmeye basılır.
+// Yoksa sayfanın altına hiç ulaşılamazdı.
+const OTOMATIK_SINIR = 100;
 
 // Ekranda hangi aramanın sonucu var; boşsa bütün koleksiyon
 let aramaMetni = "";
@@ -20,6 +27,10 @@ let aramaMetni = "";
 // Yüklenen eserler API'nin verdiği sırada durur; "Varsayılan" bu sıradır
 let yuklenenEserler = [];
 let toplamEser = 0;
+
+// API'den kaçıncı tabloya kadar istendi, listenin tamamı geldi mi?
+let istenenEser = 0;
+let listeBitti = false;
 
 // Yeni eserler gelirken düğmeye tekrar basılırsa ikinci istek atılmaz
 let dahaFazlaBekliyor = false;
@@ -70,20 +81,15 @@ function durumGoster(mesaj, { kutulu = false, tekrarDene = false } = {}) {
 function yukleniyorGoster() {
   durumGoster("Tablolar yükleniyor…");
   dahaFazlaDugmesi.hidden = true;
-  eserIzgarasi.replaceChildren(...Array.from({ length: ISKELET_SAYISI }, iskeletOlustur));
+  rastgeleDugmesi.disabled = true;
+  eserIzgarasi.replaceChildren(...ISKELET_ORANLARI.map((oran) => iskeletOlustur(oran)));
 }
 
-// Kaç tablo bulunduğunu ve nasıl sıralandığını anlatan yazı
+// Kaç tablonun göründüğünü ve nasıl sıralandığını anlatan yazı
 function sonucYazisi() {
-  const cumleler = [];
-  const sayi = toplamEser.toLocaleString("tr-TR");
+  const arama = aramaMetni ? `“${aramaMetni}” için ` : "";
+  const cumleler = [`${arama}${yuklenenEserler.length} / ${toplamEser} tablo gösteriliyor.`];
   const siralama = SIRALAMALAR[siralamaSecimi.value];
-
-  if (aramaMetni) {
-    cumleler.push(`“${aramaMetni}” için ${sayi} tablo bulundu.`);
-  } else if (konuFiltresi.value || donemFiltresi.value) {
-    cumleler.push(`${sayi} tablo bulundu.`);
-  }
 
   if (siralama && yuklenenEserler.length > 1) {
     cumleler.push(`Yüklenen ${yuklenenEserler.length} tablo ${siralama.aciklama} sıralandı.`);
@@ -92,7 +98,31 @@ function sonucYazisi() {
   return cumleler.join(" ");
 }
 
-// Yüklenen eserleri seçili sırayla ızgaraya yerleştirir
+// Sıradaki tablolar kendiliğinden gelsin mi? Sıralama seçiliyken gelmez,
+// çünkü yeni tablolar araya girer ve bakılan tablo yerinden kayardı.
+function otomatikMi() {
+  return yuklenenEserler.length < OTOMATIK_SINIR && !siralamaSecimi.value;
+}
+
+// Tablolardan sonra gelen düğmeyi ve üstteki yazıyı günceller
+function listeninSonunuGuncelle() {
+  dahaFazlaDugmesi.textContent = "Daha fazla göster";
+  dahaFazlaDugmesi.hidden = listeBitti || otomatikMi();
+  rastgeleDugmesi.disabled = toplamEser === 0;
+
+  if (yuklenenEserler.length === 0) {
+    durumGoster("Bu aramaya uygun tablo bulunamadı.", { kutulu: true });
+  } else {
+    durumGoster(sonucYazisi());
+  }
+
+  // Gözlemci yalnızca değişiklik olunca haber verir. Yeniden başlatınca
+  // sayfanın sonu hâlâ ekrandaysa bir sonraki sayfa da istenir.
+  sonGozlemcisi.unobserve(sergiSonu);
+  sonGozlemcisi.observe(sergiSonu);
+}
+
+// Yüklenen tabloların hepsini seçili sırayla dizer
 function eserleriGoster() {
   const siralama = SIRALAMALAR[siralamaSecimi.value];
   // sort diziyi değiştirir; kopyasını sıralıyoruz ki ilk sıra kaybolmasın
@@ -100,16 +130,8 @@ function eserleriGoster() {
     ? [...yuklenenEserler].sort(siralama.karsilastir)
     : yuklenenEserler;
 
-  eserIzgarasi.replaceChildren(...eserler.map((eser) => kartOlustur(eser)));
-  dahaFazlaDugmesi.textContent = "Daha fazla göster";
-  // Bütün sonuçlar geldiyse düğmeye gerek kalmaz
-  dahaFazlaDugmesi.hidden = yuklenenEserler.length >= toplamEser;
-
-  if (eserler.length === 0) {
-    durumGoster("Bu aramaya uygun tablo bulunamadı.", { kutulu: true });
-  } else {
-    durumGoster(sonucYazisi());
-  }
+  eserIzgarasi.replaceChildren(...eserler.map(sergiKartiOlustur));
+  listeninSonunuGuncelle();
 }
 
 function hataGoster() {
@@ -120,13 +142,14 @@ function hataGoster() {
   });
 }
 
-// Arama kutusuyla filtrelerin şu anki haline uyan eserleri ister
-function eserleriIste(atla) {
+// Arama kutusuyla filtrelerin şu anki haline uyan tabloları ister
+function eserleriIste(atla, adet) {
   return eserleriGetir({
     arama: aramaMetni,
     konu: konuFiltresi.value,
     donem: DONEMLER.find((donem) => donem.deger === donemFiltresi.value),
-    atla: atla
+    atla: atla,
+    adet: adet
   });
 }
 
@@ -155,13 +178,39 @@ function sonAramayiGetir() {
   listeyiAyarla(siralamaSecimi, kayit.siralama);
 }
 
-/* ---------- Eserleri yükleme ---------- */
+/* ---------- Tabloları yükleme ---------- */
+// API tabloları her istekte biraz farklı sırayla verebiliyor. Bu yüzden bir tablo iki
+// sayfada birden gelebilir; ekranda olanları ayıklayıp yalnızca yenileri döndürür.
+function yenileriEkle(sonuc) {
+  const yeniler = sonuc.eserler.filter((eser) => {
+    return !yuklenenEserler.some((yuklenen) => yuklenen.id === eser.id);
+  });
+
+  yuklenenEserler = yuklenenEserler.concat(yeniler);
+  toplamEser = sonuc.toplam;
+  listeBitti = yuklenenEserler.length >= toplamEser;
+
+  return yeniler;
+}
+
+// Sıradaki sayfayı ister. Sayfalar bittiği halde eksik tablo kaldıysa
+// (yerine tekrar eden tablo geldiyse) liste bir kez de tek parça halinde istenir.
+async function siradakileriIste() {
+  if (istenenEser < toplamEser) {
+    const sonuc = await eserleriIste(istenenEser);
+    return { sonuc: sonuc, sonIstekMi: false };
+  }
+
+  return { sonuc: await eserleriIste(0, toplamEser), sonIstekMi: true };
+}
+
 // Yeni arama: listeyi baştan yükler
 async function galeriyiYukle() {
   sonIstek++;
   const istekNo = sonIstek;
   aramaMetni = aramaKutusu.value.trim();
   yuklenenEserler = [];
+  istenenEser = SAYFA_BOYUTU;
   dahaFazlaBekliyor = false;
   aramayiKaydet();
   yukleniyorGoster();
@@ -171,8 +220,7 @@ async function galeriyiYukle() {
 
     // Bu arada yeni bir arama yapıldıysa eski sonuç gösterilmez
     if (istekNo === sonIstek) {
-      yuklenenEserler = sonuc.eserler;
-      toplamEser = sonuc.toplam;
+      yenileriEkle(sonuc);
       eserleriGoster();
     }
   } catch (hata) {
@@ -186,7 +234,7 @@ async function galeriyiYukle() {
   }
 }
 
-// Sıradaki 20 eseri listenin sonuna ekler
+// Sıradaki 20 tabloyu listenin sonuna ekler
 async function dahaFazlaYukle() {
   if (dahaFazlaBekliyor) {
     return;
@@ -195,18 +243,28 @@ async function dahaFazlaYukle() {
   const istekNo = sonIstek;
   dahaFazlaBekliyor = true;
   dahaFazlaDugmesi.textContent = "Yükleniyor…";
+  dahaFazlaDugmesi.hidden = false;
 
   try {
-    const sonuc = await eserleriIste(yuklenenEserler.length);
+    const { sonuc, sonIstekMi } = await siradakileriIste();
 
     // Beklerken yeni arama yapıldıysa bu eserler artık listeye ait değil
     if (istekNo !== sonIstek) {
       return;
     }
 
-    yuklenenEserler = yuklenenEserler.concat(sonuc.eserler);
-    toplamEser = sonuc.toplam;
-    eserleriGoster();
+    const yeniler = yenileriEkle(sonuc);
+    istenenEser += SAYFA_BOYUTU;
+    listeBitti = listeBitti || sonIstekMi;
+    dahaFazlaBekliyor = false;
+
+    if (siralamaSecimi.value) {
+      eserleriGoster();
+    } else {
+      // Ekrandaki tablolar yerinde kalır, yalnızca yeniler eklenir
+      eserIzgarasi.append(...yeniler.map(sergiKartiOlustur));
+      listeninSonunuGuncelle();
+    }
   } catch (hata) {
     if (istekNo !== sonIstek) {
       return;
@@ -214,11 +272,40 @@ async function dahaFazlaYukle() {
 
     // Gelmiş eserler ekranda kalır, düğme yeniden denemek için kullanılır
     console.error(hata);
+    dahaFazlaBekliyor = false;
     dahaFazlaDugmesi.textContent = "Yüklenemedi, tekrar dene";
   }
-
-  dahaFazlaBekliyor = false;
 }
+
+// Sayfanın sonuna 600 piksel kala çalışır, böylece tablolar beklemeden görünür
+const sonGozlemcisi = new IntersectionObserver((girisler) => {
+  const kalanVar = yuklenenEserler.length > 0 && !listeBitti;
+
+  if (girisler[0].isIntersecting && kalanVar && otomatikMi()) {
+    dahaFazlaYukle();
+  }
+}, { rootMargin: "600px" });
+
+/* ---------- Rastgele tablo ---------- */
+// Seçili arama ve filtrelere uyan tablolardan birini açar
+async function rastgeleTabloAc() {
+  rastgeleDugmesi.disabled = true;
+  rastgeleDugmesi.textContent = "Seçiliyor…";
+
+  try {
+    const sira = Math.floor(Math.random() * toplamEser);
+    const sonuc = await eserleriIste(sira, 1);
+    rastgeleDugmesi.textContent = "Bana bir tablo seç";
+    location.href = detayAdresiOlustur(sonuc.eserler[0]);
+  } catch (hata) {
+    console.error(hata);
+    rastgeleDugmesi.textContent = "Seçilemedi, tekrar dene";
+  }
+
+  rastgeleDugmesi.disabled = false;
+}
+
+rastgeleDugmesi.addEventListener("click", rastgeleTabloAc);
 
 dahaFazlaDugmesi.addEventListener("click", dahaFazlaYukle);
 

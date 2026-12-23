@@ -39,11 +39,11 @@ function simgeOlustur(cizgi) {
   return simge;
 }
 
-// Paspartu içindeki görsel; tıklanınca detay sayfasına gider
-function paspartuOlustur(eser, detayAdresi) {
-  const baglanti = ogeOlustur("a", "paspartu");
-  baglanti.href = detayAdresi;
+function detayAdresiOlustur(eser) {
+  return "eser.html?id=" + encodeURIComponent(eser.id);
+}
 
+function gorselOlustur(eser) {
   const gorsel = document.createElement("img");
   // Ekrana yaklaşmayan görseller hemen inmesin (src'den önce yazılmalı)
   gorsel.loading = "lazy";
@@ -55,12 +55,20 @@ function paspartuOlustur(eser, detayAdresi) {
     gorsel.replaceWith(ogeOlustur("span", "gorsel-yok", "Görsel yok"));
   });
 
-  baglanti.append(gorsel);
+  return gorsel;
+}
+
+// Tablonun görseli; tıklanınca detay sayfasına gider
+function gorselBaglantisiOlustur(eser, sinif) {
+  const baglanti = ogeOlustur("a", sinif);
+  baglanti.href = detayAdresiOlustur(eser);
+  baglanti.append(gorselOlustur(eser));
+
   return baglanti;
 }
 
 // Müze etiketi: sanatçı, uyruk ve yıllar, eser adı ve yılı, teknik
-function etiketOlustur(eser, detayAdresi) {
+function etiketOlustur(eser) {
   const etiket = ogeOlustur("div", "etiket");
   etiket.append(ogeOlustur("p", "sanatci", eser.sanatci));
 
@@ -70,7 +78,7 @@ function etiketOlustur(eser, detayAdresi) {
 
   const baslik = ogeOlustur("h3", "eser-adi");
   const baglanti = ogeOlustur("a", "", eser.ad);
-  baglanti.href = detayAdresi;
+  baglanti.href = detayAdresiOlustur(eser);
   baslik.append(baglanti);
 
   if (eser.yil) {
@@ -106,6 +114,7 @@ function koleksiyonDugmesiniGuncelle(dugme) {
   dugme.querySelector("path")?.setAttribute("d", ekli ? ONAY_SIMGESI : ARTI_SIMGESI);
   dugme.setAttribute("aria-pressed", String(ekli));
   dugme.title = ekli ? "Çıkarmak için tekrar bas" : "";
+  dugme.classList.remove("kaydedilemedi");
 }
 
 // Düğmeyi verilen esere bağlar: her basışta eser eklenir ya da çıkarılır
@@ -121,6 +130,7 @@ function koleksiyonDugmesiniBagla(dugme, eser) {
     // Tarayıcı kayda izin vermediyse durum değişmez; kullanıcı bunu bilsin
     if (koleksiyondaMi(eser.id) === onceEkliydi) {
       (dugme.querySelector("span") || dugme).textContent = "Kaydedilemedi";
+      dugme.classList.add("kaydedilemedi");
     }
   });
 }
@@ -146,25 +156,53 @@ function eklemeDugmesiOlustur(eser) {
 // Parçaları birleştirip kartın tamamını döndürür.
 // dugmeOlustur: kartın altındaki düğmeyi hazırlayan fonksiyon
 function kartOlustur(eser, dugmeOlustur = eklemeDugmesiOlustur) {
-  const detayAdresi = "eser.html?id=" + encodeURIComponent(eser.id);
-
   const kart = ogeOlustur("article", "eser-karti");
   kart.append(
-    paspartuOlustur(eser, detayAdresi),
-    etiketOlustur(eser, detayAdresi),
+    gorselBaglantisiOlustur(eser, "paspartu"),
+    etiketOlustur(eser),
     dugmeOlustur(eser)
   );
 
   return kart;
 }
 
-// Eserler yüklenirken kartların yerini tutan boş (iskelet) kart
-function iskeletOlustur() {
-  const kart = ogeOlustur("div", "eser-karti iskelet");
+/* ---------- Sergi kartı ---------- */
+// Ana sayfada tablolar kırpılmaz, kendi oranlarında yan yana dizilir.
+// CSS kartın genişliğini --oran değerinden hesaplar.
+function oraniAyarla(kart, oran) {
+  // Çok uzun ya da çok geniş tablolar sırayı bozmasın diye oran sınırlanır
+  const sinirli = Math.min(2.4, Math.max(0.72, oran || 1));
+  kart.style.setProperty("--oran", sinirli);
+}
+
+function sergiKartiOlustur(eser) {
+  const kart = ogeOlustur("article", "sergi-karti");
+  oraniAyarla(kart, eser.oran);
+
+  const baslik = ogeOlustur("h3", "eser-adi");
+  const baglanti = ogeOlustur("a", "", eser.ad);
+  baglanti.href = detayAdresiOlustur(eser);
+  baslik.append(baglanti);
+
+  const kunye = ogeOlustur("p", "", [eser.sanatci, eser.yil].filter(Boolean).join(", "));
+  const yazilar = ogeOlustur("div", "sergi-yazisi");
+  yazilar.append(baslik, kunye);
+
+  const alt = ogeOlustur("div", "sergi-etiketi");
+  alt.append(yazilar, eklemeDugmesiOlustur(eser));
+
+  kart.append(gorselBaglantisiOlustur(eser, "sergi-gorseli"), alt);
+  return kart;
+}
+
+// Tablolar yüklenirken yerlerini tutan boş (iskelet) kart
+function iskeletOlustur(oran) {
+  const kart = ogeOlustur("div", "sergi-karti iskelet");
+  oraniAyarla(kart, oran);
   // Ekran okuyucu boş kartları okumasın, "Tablolar yükleniyor…" yazısı yeterli
   kart.setAttribute("aria-hidden", "true");
   kart.append(
-    ogeOlustur("div", "paspartu"),
+    ogeOlustur("div", "sergi-gorseli"),
     ogeOlustur("div", "iskelet-satir"),
     ogeOlustur("div", "iskelet-satir kisa")
   );

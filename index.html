@@ -58,7 +58,10 @@
     </div>
 
     <section class="galeri" aria-labelledby="galeri-basligi">
-      <h2 id="galeri-basligi">Bütün tablolar</h2>
+      <div class="galeri-ustu">
+        <h2 id="galeri-basligi">Bütün tablolar</h2>
+        <button type="button" id="rastgele" class="cizgili" disabled>Bana bir tablo seç</button>
+      </div>
 
       <form id="arama-formu" class="arama-formu" role="search">
         <label for="arama">Tablo veya ressam ara</label>
@@ -97,7 +100,10 @@
       </div>
 
       <!-- Tablo kartları JavaScript ile eklenecek -->
-      <div id="eser-izgarasi" class="eser-izgarasi"></div>
+      <div id="eser-izgarasi" class="sergi"></div>
+
+      <!-- Görünür bir şey değil: ekrana yaklaşınca sıradaki tablolar istenir -->
+      <div id="sergi-sonu"></div>
 
       <button type="button" id="daha-fazla" class="daha-fazla">Daha fazla göster</button>
     </section>

@@ -84,8 +84,8 @@ function eseriSadelestir(kayit) {
 
 // Yağlı boya tabloların listesini getirir. Verilmeyen seçenek listeyi daraltmaz.
 // arama: aranan metin, konu: KONULAR'daki İngilizce kelime, donem: DONEMLER dizisinin bir öğesi
-// atla: baştan kaç tablonun atlanacağı ("Daha fazla göster" için)
-async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0 } = {}) {
+// atla: baştan kaç tablonun atlanacağı, adet: en çok kaç tablo geleceği
+async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0, adet = SAYFA_BOYUTU } = {}) {
   // URLSearchParams boşluk ve Türkçe harfleri adrese uygun hale getirir
   const parametreler = new URLSearchParams({
     cc0: 1,
@@ -93,7 +93,7 @@ async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0 } = {
     // Yalnızca type=Painting suluboya ve mürekkep resimleri de getiriyor
     type: "Painting",
     medium: "oil",
-    limit: SAYFA_BOYUTU,
+    limit: adet,
     skip: atla,
     fields: LISTE_ALANLARI
   });
