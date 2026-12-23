@@ -1,110 +1,143 @@
-// Giriş duvarı: günün eseri ve yanında dört küçük eser.
-// Duvar yüklenemezse yalnızca burada mesaj görünür, alttaki galeri çalışmaya devam eder.
+// Beş yüzyıllık duvar: 45 tablo yapıldıkları sırayla ve gerçek boyutlarıyla asılır.
+// Dönemler ve tabloların kimlikleri js/veri.js içindeki DONEMLER dizisinden gelir.
 
-const DUVAR_ESER_SAYISI = 5;
-// Telefonda duvara yalnızca ilk üç eser sığar (style.css'teki 600px kuralıyla aynı)
-const TELEFON_ESER_SAYISI = 3;
-// Eserler birlikte asılsın diye en çok bu kadar beklenir (milisaniye)
-const ASMA_BEKLEMESI = 2500;
-
-const duvar = document.getElementById("duvar");
+const serit = document.getElementById("serit");
 const duvarDurumu = document.getElementById("duvar-durumu");
 
-// Verilen günün eserlerini seçer; aynı gün hep aynı beşli gelir
-function duvarinKimlikleri(tarih) {
-  // 1 Ocak 1970'ten bu yana geçen gün sayısı (kullanıcının takvimine göre)
-  const gun = Date.UTC(tarih.getFullYear(), tarih.getMonth(), tarih.getDate()) / 86400000;
+// Tabloların gelmesi en çok bu kadar beklenir (milisaniye)
+const DUVAR_BEKLEMESI = 6000;
 
-  return Array.from({ length: DUVAR_ESER_SAYISI }, (_, sira) => {
-    // % listenin sonuna gelince başa döndürür
-    return DUVAR_ESERLERI[(gun + sira) % DUVAR_ESERLERI.length];
-  });
-}
+// Bundan kısa iki komşu tablo üst üste asılır (santimetre)
+const KISA_TABLO = 78;
 
-// Görsel inince tamamlanan bir söz (Promise) döndürür, açılamazsa hata verir
-function gorseliYukle(eser) {
-  return new Promise((tamam, hata) => {
-    const gorsel = document.createElement("img");
-    gorsel.alt = eser.ad + ", " + eser.sanatci;
-    gorsel.addEventListener("load", () => tamam(gorsel));
-    gorsel.addEventListener("error", () => hata(new Error("Görsel açılamadı: " + eser.gorsel)));
-    gorsel.src = eser.gorsel;
-  });
-}
-
-// Çerçeve, eserin detay sayfasına giden bir bağlantıdır
-function cerceveyiDoldur(cerceve, eser, gorsel) {
-  cerceve.href = "eser.html?id=" + encodeURIComponent(eser.id);
-  cerceve.append(gorsel);
-}
-
-// Günün eseri: büyük çerçeve ve altında kısa etiketi
-function gununEseriniDoldur(yer, eser, gorsel) {
-  const cerceve = ogeOlustur("a", "cerceve");
-  cerceveyiDoldur(cerceve, eser, gorsel);
-
-  const ad = ogeOlustur("a", "", eser.ad);
-  ad.href = cerceve.href;
-
-  const etiket = ogeOlustur("p");
-  etiket.append(eser.sanatci + ", ", ad, eser.yil ? ", " + eser.yil : "");
-
-  yer.append(cerceve, ogeOlustur("h2", "", "Günün eseri"), etiket);
-}
-
-// Eseri getirip yerine koyar ama henüz göstermez. Açılamayan eserin yeri silinir.
-async function eseriHazirla(yer, kimlik, doldur) {
-  try {
-    const eser = await eserGetir(kimlik);
-    const gorsel = await gorseliYukle(eser);
-
-    doldur(yer, eser, gorsel);
-    return true;
-  } catch (hata) {
-    console.error(hata);
-    yer.remove();
-    return false;
-  }
-}
-
+/* ---------- Tabloları getirme ---------- */
 function bekle(sure) {
   return new Promise((tamam) => setTimeout(tamam, sure));
 }
 
-async function duvariKur() {
-  duvarDurumu.textContent = "Duvar hazırlanıyor…";
+// Duvardaki her tablo için ayrı bir istek atar, istekler aynı anda gider.
+// Süre dolunca o ana kadar gelenleri döndürür: kimlik → tablo
+async function duvarTablolariniGetir() {
+  const gelenler = new Map();
+  const kimlikler = DONEMLER.flatMap((donem) => donem.tablolar);
 
-  // Yerler baştan sırayla konur; hangi eser önce inerse insin düzen değişmez
-  const eserler = duvarinKimlikleri(new Date()).map((kimlik, sira) => {
-    const gununEseri = sira === 0;
-    const yer = gununEseri ? ogeOlustur("article", "gunun-eseri") : ogeOlustur("a", "cerceve");
-    yer.hidden = true;
-    duvar.append(yer);
-
-    const hazir = eseriHazirla(yer, kimlik, gununEseri ? gununEseriniDoldur : cerceveyiDoldur);
-    return { yer, hazir };
+  const istekler = kimlikler.map(async (kimlik) => {
+    gelenler.set(kimlik, await eserGetir(kimlik));
   });
 
-  // Ekranda görünecek eserler inince ya da süre dolunca (hangisi önceyse) asmaya başlanır
-  const genisEkran = window.matchMedia("(min-width: 600px)").matches;
-  const gorunecekler = genisEkran ? eserler : eserler.slice(0, TELEFON_ESER_SAYISI);
-  await Promise.race([Promise.all(gorunecekler.map((eser) => eser.hazir)), bekle(ASMA_BEKLEMESI)]);
+  // allSettled: bir istek hata verse de diğerleri beklenir
+  await Promise.race([Promise.allSettled(istekler), bekle(DUVAR_BEKLEMESI)]);
+  return gelenler;
+}
 
-  // hidden kalkınca CSS'teki asılma hareketi başlar. Geç inen eser hazır olunca asılır.
-  const sonuclar = await Promise.all(eserler.map(async ({ yer, hazir }) => {
-    const asilabilir = await hazir;
+// API'den gelmeyen tablonun yerine js/yedek.js'teki kayıtlı bilgisi kullanılır
+function yedekTablo(kimlik) {
+  const kayit = YEDEK_TABLOLAR.find((tablo) => tablo.id === kimlik);
+  return kayit && { ...kayit, yil: yiliCevir(kayit.yil) };
+}
 
-    if (asilabilir) {
-      yer.hidden = false;
-      duvarDurumu.textContent = "";
+/* ---------- Duvarı çizme ---------- */
+function tabloOlustur(tablo, cerceve) {
+  const baglanti = ogeOlustur("a", "tablo " + cerceve);
+  baglanti.href = detayAdresiOlustur(tablo);
+  // CSS bu ölçüleri 1 metrenin ekrandaki karşılığıyla çarpar
+  baglanti.style.setProperty("--en", tablo.en / 100);
+  baglanti.style.setProperty("--boy", tablo.boy / 100);
+
+  const etiket = ogeOlustur("span", "tablo-etiketi");
+  etiket.append(
+    ogeOlustur("b", "", tablo.sanatci),
+    ogeOlustur("cite", "", tablo.ad),
+    ", ",
+    ogeOlustur("span", "yil", tablo.yil)
+  );
+
+  baglanti.append(gorselOlustur(tablo), etiket);
+  return baglanti;
+}
+
+// İki tablo üst üste asılabilir mi? İkisi de kısa ve enleri birbirine yakın olmalı.
+function ustUsteOlurMu(ust, alt) {
+  const kisalar = ust.boy < KISA_TABLO && alt.boy < KISA_TABLO;
+  const enFarki = Math.max(ust.en, alt.en) / Math.min(ust.en, alt.en);
+
+  return kisalar && enFarki < 1.9;
+}
+
+// Tabloları sütunlara ayırır: [[büyük], [küçük, küçük], …]
+function sutunlaraAyir(tablolar) {
+  const sutunlar = [];
+
+  tablolar.forEach((tablo) => {
+    const sonSutun = sutunlar.at(-1);
+
+    if (sonSutun?.length === 1 && ustUsteOlurMu(sonSutun[0], tablo)) {
+      sonSutun.push(tablo);
+    } else {
+      sutunlar.push([tablo]);
     }
+  });
 
-    return asilabilir;
-  }));
+  return sutunlar;
+}
 
-  if (!sonuclar.includes(true)) {
-    duvarDurumu.textContent = "Duvardaki tablolar şu an yüklenemedi. Aşağıdaki galeriye göz atabilirsin.";
+// Dönemin başında duran ad ve kısa açıklama
+function donemYazisiOlustur(donem) {
+  const kutu = ogeOlustur("div", "donem-yazisi");
+  kutu.append(ogeOlustur("h2", "", donem.ad), ogeOlustur("p", "", donem.yazi));
+
+  return kutu;
+}
+
+// Duvarın bittiği yerdeki çağrı
+function duvarSonuOlustur() {
+  const kutu = ogeOlustur("div", "duvar-sonu");
+  const baglanti = ogeOlustur("a", "dugme", "Duvarımı kur");
+  baglanti.href = "koleksiyon.html";
+  kutu.append(ogeOlustur("h2", "", "Şimdi sıra senin duvarında"), baglanti);
+
+  return kutu;
+}
+
+function donemOlustur(donem, tablolar) {
+  const bolum = ogeOlustur("section", "donem");
+  bolum.setAttribute("aria-label", donem.ad);
+  bolum.style.setProperty("--renk", donem.duvarRengi);
+  bolum.style.setProperty("--yazi", donem.yaziRengi);
+
+  const sutunlar = sutunlaraAyir(tablolar).map((grup) => {
+    const sutun = ogeOlustur("div", "sutun");
+    sutun.append(...grup.map((tablo) => tabloOlustur(tablo, donem.cerceve)));
+    return sutun;
+  });
+
+  // İlk dönemin yazısı HTML'deki karşılama bölümünde duruyor
+  if (donem !== DONEMLER[0]) {
+    bolum.append(donemYazisiOlustur(donem));
   }
+
+  bolum.append(...sutunlar);
+  return bolum;
+}
+
+async function duvariKur() {
+  duvarDurumu.textContent = "Duvar hazırlanıyor…";
+  const gelenler = await duvarTablolariniGetir();
+
+  const bolumler = DONEMLER.map((donem) => {
+    const tablolar = donem.tablolar
+      .map((kimlik) => gelenler.get(kimlik) || yedekTablo(kimlik))
+      .filter(Boolean);
+
+    return donemOlustur(donem, tablolar);
+  });
+
+  bolumler.at(-1).append(duvarSonuOlustur());
+  serit.append(...bolumler);
+
+  duvarDurumu.textContent = gelenler.size > 0
+    ? ""
+    : "Müzenin sunucusu şu an yanıt vermiyor, duvar kayıtlı bilgilerle asıldı.";
 }
 
 duvariKur();

@@ -28,6 +28,10 @@
   --cerceve-ahsap: #2B2A27;
   --cerceve-pirinc: #A88442;
 
+  /* Beş yüzyıllık duvarın zemini ve dönemler arasındaki kolon */
+  --parke: #99703F;
+  --kolon: #DCD8CB;
+
   /* Form ve durum mesajları */
   --hata: #B3261E;
   --basari: #2E6B3F;
@@ -47,6 +51,8 @@
   --sayfa-genisligi: 75rem;
   --dokunma-yuksekligi: 2.75rem;
   --paspartu-payi: 14px;
+  /* Üst bölüm: 44px'lik düğmeler, altında ve üstünde boşluk, 1px çizgi */
+  --ust-yuksekligi: calc(var(--dokunma-yuksekligi) + 2 * var(--bosluk-s) + 1px);
 
   /* Yan boşluk: geniş ekranda içeriği ortalar, arka plan kenardan kenara kalır */
   --yan-bosluk: max(var(--bosluk-m), calc((100% - var(--sayfa-genisligi)) / 2 + var(--bosluk-m)));
@@ -316,108 +322,221 @@ label {
   margin: 0;
 }
 
-/* ---------- 5. Giriş: salon duvarı ---------- */
-.salon-duvari {
+/* Beş yüzyıllık duvar: yana kayan bir şerit, her dönem kendi renginde bir bölüm.
+   --m, 1 metrenin ekrandaki karşılığı. Bütün tablolar aynı --m ile çizildiği için
+   birbirlerine göre gerçek boyutlarında durur. */
+.zaman {
+  --duvar-boyu: clamp(30rem, calc(100svh - var(--ust-yuksekligi)), 60rem);
+  /* Altta parkenin göründüğü pay */
+  --parke-boyu: calc(var(--duvar-boyu) * 0.15);
+  /* Parkenin üstünde kalan yere 3 metrelik duvar sığar */
+  --m: calc((var(--duvar-boyu) - var(--parke-boyu) - 1.5rem) / 3);
+  /* Karşılama yazısının genişliği */
+  --karsilama: min(33rem, 90vw);
+  position: relative;
+  height: var(--duvar-boyu);
+  /* Duvar kenardan kenara uzanır, bölümlerin genel iç boşluğu burada yok */
+  padding: 0;
+  /* Tablolar gelene kadar görünen renk, ilk dönemin duvarı */
+  background-color: #5A2327;
+}
+
+.serit {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--bosluk-m) var(--bosluk-xl);
-  padding: var(--bosluk-l) var(--yan-bosluk);
-  background-color: var(--duvar);
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.6) #2A1D12;
+}
+
+.serit:focus-visible {
+  --odak: var(--duvar-uzeri);
+  outline-offset: -3px;
+}
+
+/* Karşılama yazısı ilk dönemin duvarında durur, dönem altından başlar */
+.karsilama {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: var(--karsilama);
+  margin-right: calc(var(--karsilama) * -1);
+  padding: var(--bosluk-m) var(--bosluk-m) var(--parke-boyu) max(4vw, 1.5rem);
   color: var(--duvar-uzeri);
 }
 
-.salon-duvari > .giris {
-  flex: 1 1 20rem;
+.karsilama h1 {
+  margin: 0 0 var(--bosluk-s);
+  font-size: clamp(3rem, 6.2vw, 5.4rem);
 }
 
-/* Telefonda solda günün eseri, sağında üst üste iki küçük eser.
-   600px ve 1024px'teki düzen medya sorgularında. */
-.duvar {
-  flex: 1 1 100%;
-  display: grid;
-  grid-template-columns: 1.7fr 1fr;
-  gap: 1rem;
+.karsilama p {
+  max-width: 25rem;
+}
+
+.karsilama p:empty {
+  display: none;
+}
+
+/* Duvarın üstündeki açık renkli, içi boş düğme */
+.dugme.acik {
+  border-color: var(--duvar-uzeri);
+  background-color: transparent;
+  color: var(--duvar-uzeri);
+}
+
+/* Son dönemin duvarı iki temada da açık renk, düğme de temaya göre değişmez */
+.duvar-sonu .dugme {
+  border-color: var(--yazi);
+  background-color: var(--yazi);
+  color: var(--renk);
+}
+
+.donem {
+  --odak: var(--yazi);
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: calc(var(--m) * 0.42);
+  padding: 0 calc(var(--m) * 0.5) 0 calc(var(--m) * 0.45);
+  /* Tavana ve yere doğru hafif gölge */
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.3), transparent 26%, transparent 70%, rgba(0, 0, 0, 0.2)),
+    var(--renk);
+  color: var(--yazi);
+}
+
+/* Parke ve süpürgelik */
+.donem::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--parke-boyu);
+  border-top: 10px solid color-mix(in srgb, var(--renk), #000 38%);
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.4), transparent 45%),
+    repeating-linear-gradient(90deg, transparent 0 158px, rgba(30, 16, 6, 0.5) 158px 160px),
+    var(--parke);
+}
+
+/* İlk tablolar karşılama yazısının sağından başlar */
+.karsilama + .donem {
+  padding-left: calc(var(--karsilama) + var(--m) * 0.12);
+}
+
+/* İki dönem arasındaki kolon */
+.donem + .donem {
+  border-left: calc(var(--m) * 0.16) solid var(--kolon);
+  box-shadow: inset 26px 0 26px -22px rgba(0, 0, 0, 0.6);
+}
+
+.donem-yazisi,
+.duvar-sonu {
+  align-self: center;
+  flex: none;
+  padding-bottom: var(--parke-boyu);
+}
+
+.donem-yazisi {
+  width: min(17.5rem, 70vw);
+}
+
+.duvar-sonu {
+  width: min(30rem, 85vw);
+}
+
+.donem-yazisi h2,
+.duvar-sonu h2 {
+  font-size: clamp(2.4rem, 4.6vw, 3.9rem);
+}
+
+/* Üst üste asılan iki tablo ya da tek büyük tablo */
+.sutun {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  flex-direction: column;
   align-items: center;
-  justify-items: start;
-  /* Görseller inerken aşağıdaki arama kutusu kaymasın */
-  min-height: 20rem;
+  justify-content: center;
+  gap: 1.1rem;
+  height: calc(var(--m) * 3);
+  margin-top: 1rem;
 }
 
-/* "Duvar hazırlanıyor…" ya da hata yazısı */
-.duvar > p {
-  grid-column: 1 / -1;
+/* Tablonun üstüne vuran ışık */
+.sutun::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4% -15% 0;
+  background: radial-gradient(ellipse 50% 50%, rgba(255, 240, 205, 0.3), transparent);
 }
 
-.duvar > p:empty {
-  display: none;
-}
-
-.duvar .gunun-eseri {
-  grid-row: 1 / 3;
-}
-
-.duvar > .cerceve:nth-of-type(1) {
-  align-self: end;
-}
-
-.duvar > .cerceve:nth-of-type(2) {
-  align-self: start;
-}
-
-/* Telefonda diğer iki küçük esere yer yok */
-.duvar > .cerceve:nth-of-type(n + 3) {
-  display: none;
-}
-
-/* Küçükler ahşap, günün eseri pirinç çerçevede; telefonda ikisi de ince */
-.duvar .cerceve {
-  max-width: 100%;
-  padding: 6px;
-  border-width: 4px;
-  border-color: var(--cerceve-ahsap);
-}
-
-.duvar .gunun-eseri .cerceve {
-  padding: 10px;
-  border-width: 5px;
-  border-color: var(--cerceve-pirinc);
-}
-
-/* Çok uzun ya da çok geniş eserler düzeni bozmasın */
-.duvar img {
-  width: auto;
-  max-height: 11rem;
-}
-
-.duvar .gunun-eseri img {
-  max-height: 22rem;
-}
-
-.duvar h2 {
-  margin: 1rem 0 0;
-  font-family: var(--yazi-metin);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.duvar p {
-  margin: 0;
-  font-size: 0.9375rem;
-}
-
-.duvar p a {
+/* --en ve --boy metre olarak JavaScript'ten gelir */
+.tablo {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
   color: inherit;
-  font-style: italic;
+  text-align: center;
   text-decoration: none;
 }
 
-.salon-duvari p {
-  color: var(--duvar-soluk);
+.tablo img,
+.tablo .gorsel-yok {
+  width: calc(var(--m) * var(--en));
+  height: calc(var(--m) * var(--boy));
+  background-color: rgba(0, 0, 0, 0.25);
+  box-shadow: var(--cerceve), 0 1.1rem 1.6rem rgba(0, 0, 0, 0.5);
+  color: inherit;
+  object-fit: cover;
 }
 
-/* Duvara asılı eser: dışta çerçeve, içte paspartu */
-.cerceve,
+/* Çerçeveler iç içe gölgelerle çizilir, böylece tablonun ölçüsü değişmez */
+.tablo.pirinc {
+  --cerceve: 0 0 0 2px #5E4419, 0 0 0 9px #B8924C, 0 0 0 11px #7A5A26, 0 0 0 13px #CFAE6D;
+}
+
+.tablo.ahsap {
+  --cerceve: 0 0 0 2px #C2A062, 0 0 0 11px var(--cerceve-ahsap);
+}
+
+.tablo.ince {
+  --cerceve: 0 0 0 5px #1B1B1A;
+}
+
+.tablo-etiketi {
+  width: max(100%, 9.5rem);
+  max-width: calc(var(--m) * max(var(--en), 1));
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.tablo-etiketi b {
+  display: block;
+  font-weight: 600;
+}
+
+/* "yaklaşık 1480" iki satıra bölünmesin */
+.tablo-etiketi .yil {
+  white-space: nowrap;
+}
+
+.tablo-etiketi cite {
+  font-family: var(--yazi-baslik);
+  font-size: 0.9375rem;
+  font-variation-settings: "opsz" 6;
+  font-weight: 500;
+}
+
+/* Detay sayfasındaki görsel: dışta çerçeve, içte paspartu */
 .eser-gorseli {
   display: block;
   width: fit-content;
@@ -938,53 +1057,6 @@ main > .eser-detay:first-child {
 
 /* Tablet: 600px ve üstü */
 @media (min-width: 600px) {
-  /* Duvar: ortada günün eseri, iki yanında ikişer küçük eser */
-  .duvar {
-    grid-template-columns: 1fr 1.35fr 1fr;
-    gap: 1.5rem;
-    min-height: 24rem;
-  }
-
-  .duvar .cerceve {
-    padding: 9px;
-    border-width: 5px;
-  }
-
-  .duvar .gunun-eseri .cerceve {
-    padding: var(--paspartu-payi);
-    border-width: 6px;
-  }
-
-  /* grid-area: satır / sütun / satır sonu / sütun sonu */
-  .duvar .gunun-eseri {
-    grid-area: 1 / 2 / 3 / 3;
-  }
-
-  .duvar > .cerceve:nth-of-type(n + 3) {
-    display: block;
-  }
-
-  /* Küçük eserler ortadaki esere doğru yaslanır */
-  .duvar > .cerceve:nth-of-type(1) {
-    grid-area: 1 / 1;
-    place-self: end;
-  }
-
-  .duvar > .cerceve:nth-of-type(2) {
-    grid-area: 2 / 1;
-    place-self: start end;
-  }
-
-  .duvar > .cerceve:nth-of-type(3) {
-    grid-area: 1 / 3;
-    place-self: end start;
-  }
-
-  .duvar > .cerceve:nth-of-type(4) {
-    grid-area: 2 / 3;
-    place-self: start;
-  }
-
   .ust-bolum {
     column-gap: var(--bosluk-m);
   }
@@ -1017,19 +1089,6 @@ main > .eser-detay:first-child {
 
 /* Masaüstü: 1024px ve üstü */
 @media (min-width: 1024px) {
-  /* Yazı solda, duvar sağda */
-  .salon-duvari {
-    flex-wrap: nowrap;
-  }
-
-  .salon-duvari > .giris {
-    flex: 0 0 21rem;
-  }
-
-  .duvar {
-    flex: 1 1 0;
-  }
-
   .eser-izgarasi {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -1039,7 +1098,6 @@ main > .eser-detay:first-child {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .salon-duvari,
   .eser-detay,
   .koleksiyon {
     padding-block: var(--bosluk-xl);
@@ -1089,8 +1147,9 @@ textarea,
   transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
-.sergi-gorseli img {
-  transition: transform 0.6s ease-out;
+.sergi-gorseli img,
+.tablo img {
+  transition: transform 0.6s ease-out, filter 0.3s;
 }
 
 /* Klavyeyle gezerken seçili öğenin çevresinde halka görünür */
@@ -1100,7 +1159,6 @@ textarea,
 }
 
 /* Yeşil duvarda yeşil halka görünmez, açık renk kullanılır */
-.salon-duvari,
 .eser-detay,
 .koleksiyon,
 .ana-menu {
@@ -1170,22 +1228,35 @@ textarea,
     background-color: var(--vurgu-hover);
   }
 
+  .dugme.acik:hover {
+    border-color: var(--duvar-uzeri);
+    background-color: var(--duvar-uzeri);
+    color: var(--cerceve-ahsap);
+  }
+
+  .duvar-sonu .dugme:hover {
+    border-color: var(--yazi);
+    background-color: transparent;
+    color: var(--yazi);
+  }
+
+  /* Duvardaki tablo aydınlanır */
+  .tablo:hover img {
+    filter: brightness(1.12);
+    transform: scale(1.02);
+  }
+
+  .tablo:hover cite {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
   /* Tablo çerçevesinin içinde hafifçe yaklaşır */
   .sergi-gorseli:hover img {
     transform: scale(1.04);
   }
 
   .sergi-karti:hover .eser-adi a {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-  }
-
-  /* Duvardaki eserde ince açık halka, günün eserinde ad da altı çizili */
-  .duvar .cerceve:hover {
-    box-shadow: 0 0 0 2px var(--duvar-uzeri), 0 10px 18px rgba(0, 0, 0, 0.28);
-  }
-
-  .duvar .gunun-eseri:hover p a {
     text-decoration: underline;
     text-decoration-thickness: 1px;
   }
@@ -1205,36 +1276,6 @@ textarea,
   .ana-menu a:hover {
     color: var(--metin);
   }
-}
-
-/* Sayfadaki tek animasyon: giriş duvarındaki eserin asılması */
-@keyframes duvara-as {
-  from {
-    opacity: 0;
-    transform: translateY(-1rem);
-  }
-}
-
-/* backwards: sırası gelmeyen çerçeve beklerken görünmez */
-.salon-duvari .cerceve {
-  animation: duvara-as 0.7s ease-out backwards;
-}
-
-/* Önce günün eseri, sonra küçükler birer birer asılır */
-.duvar > .cerceve:nth-of-type(1) {
-  animation-delay: 0.15s;
-}
-
-.duvar > .cerceve:nth-of-type(2) {
-  animation-delay: 0.3s;
-}
-
-.duvar > .cerceve:nth-of-type(3) {
-  animation-delay: 0.45s;
-}
-
-.duvar > .cerceve:nth-of-type(4) {
-  animation-delay: 0.6s;
 }
 
 /* Hareketi azaltmak isteyen kullanıcılar için hepsi kapanır */

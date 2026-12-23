@@ -11,6 +11,7 @@
   <script src="js/veri.js" defer></script>
   <script src="js/api.js" defer></script>
   <script src="js/kart.js" defer></script>
+  <script src="js/yedek.js" defer></script>
   <script src="js/duvar.js" defer></script>
   <script src="js/galeri.js" defer></script>
 </head>
@@ -45,19 +46,21 @@
   </header>
 
   <main>
-    <div class="salon-duvari">
-      <section class="giris" aria-labelledby="sayfa-basligi">
-        <h1 id="sayfa-basligi">Kendi duvarını kur</h1>
-        <p>Cleveland Sanat Müzesi'nin açık koleksiyonunda gez, beğendiğin tabloları koleksiyonuna ekle.</p>
-      </section>
-
-      <!-- Günün eseri ve dört küçük eser JavaScript ile eklenecek -->
-      <div id="duvar" class="duvar">
-        <p id="duvar-durumu" role="status"></p>
+    <section class="zaman" aria-labelledby="sayfa-basligi">
+      <!-- tabindex: şerit klavyeyle de kaydırılabilsin -->
+      <div id="serit" class="serit" tabindex="0" role="group" aria-label="Yana kayan duvar">
+        <div class="karsilama">
+          <h1 id="sayfa-basligi">Beş yüzyıllık duvar</h1>
+          <p>Soldan sağa yürü. Tablolar yapıldıkları sırayla ve gerçek boyutlarıyla asılı.</p>
+          <p>İlk duvar 15. ve 16. yüzyıl: Bouts, del Sarto, Lotto, Cranach, El Greco.</p>
+          <p id="duvar-durumu" role="status"></p>
+          <a href="#galeri" class="dugme acik">Bütün tablolar</a>
+        </div>
+        <!-- Beş dönem ve 45 tablo JavaScript ile eklenecek -->
       </div>
-    </div>
+    </section>
 
-    <section class="galeri" aria-labelledby="galeri-basligi">
+    <section id="galeri" class="galeri" aria-labelledby="galeri-basligi">
       <div class="galeri-ustu">
         <h2 id="galeri-basligi">Bütün tablolar</h2>
         <button type="button" id="rastgele" class="cizgili" disabled>Bana bir tablo seç</button>
