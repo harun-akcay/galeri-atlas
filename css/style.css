@@ -321,7 +321,7 @@ label {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--bosluk-l) var(--bosluk-xl);
+  gap: var(--bosluk-m) var(--bosluk-xl);
   padding: var(--bosluk-l) var(--yan-bosluk);
   background-color: var(--duvar);
   color: var(--duvar-uzeri);
@@ -331,16 +331,57 @@ label {
   flex: 1 1 20rem;
 }
 
+/* Telefonda solda günün eseri, sağında üst üste iki küçük eser.
+   600px ve 1024px'teki düzen medya sorgularında. */
 .duvar {
-  display: flex;
-  flex: 1 1 20rem;
-  flex-wrap: wrap;
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 1rem;
   align-items: center;
-  gap: 1.5rem;
+  justify-items: start;
+  /* Görseller inerken aşağıdaki arama kutusu kaymasın */
+  min-height: 20rem;
 }
 
+/* "Duvar hazırlanıyor…" ya da hata yazısı */
+.duvar > p {
+  grid-column: 1 / -1;
+}
+
+.duvar > p:empty {
+  display: none;
+}
+
+.duvar .gunun-eseri {
+  grid-row: 1 / 3;
+}
+
+.duvar > .cerceve:nth-of-type(1) {
+  align-self: end;
+}
+
+.duvar > .cerceve:nth-of-type(2) {
+  align-self: start;
+}
+
+/* Telefonda diğer iki küçük esere yer yok */
+.duvar > .cerceve:nth-of-type(n + 3) {
+  display: none;
+}
+
+/* Küçükler ahşap, günün eseri pirinç çerçevede; telefonda ikisi de ince */
 .duvar .cerceve {
   max-width: 100%;
+  padding: 6px;
+  border-width: 4px;
+  border-color: var(--cerceve-ahsap);
+}
+
+.duvar .gunun-eseri .cerceve {
+  padding: 10px;
+  border-width: 5px;
+  border-color: var(--cerceve-pirinc);
 }
 
 /* Çok uzun ya da çok geniş eserler düzeni bozmasın */
@@ -756,6 +797,53 @@ main > .eser-detay:first-child {
 
 /* Tablet: 600px ve üstü */
 @media (min-width: 600px) {
+  /* Duvar: ortada günün eseri, iki yanında ikişer küçük eser */
+  .duvar {
+    grid-template-columns: 1fr 1.35fr 1fr;
+    gap: 1.5rem;
+    min-height: 24rem;
+  }
+
+  .duvar .cerceve {
+    padding: 9px;
+    border-width: 5px;
+  }
+
+  .duvar .gunun-eseri .cerceve {
+    padding: var(--paspartu-payi);
+    border-width: 6px;
+  }
+
+  /* grid-area: satır / sütun / satır sonu / sütun sonu */
+  .duvar .gunun-eseri {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .duvar > .cerceve:nth-of-type(n + 3) {
+    display: block;
+  }
+
+  /* Küçük eserler ortadaki esere doğru yaslanır */
+  .duvar > .cerceve:nth-of-type(1) {
+    grid-area: 1 / 1;
+    place-self: end;
+  }
+
+  .duvar > .cerceve:nth-of-type(2) {
+    grid-area: 2 / 1;
+    place-self: start end;
+  }
+
+  .duvar > .cerceve:nth-of-type(3) {
+    grid-area: 1 / 3;
+    place-self: end start;
+  }
+
+  .duvar > .cerceve:nth-of-type(4) {
+    grid-area: 2 / 3;
+    place-self: start;
+  }
+
   .ust-bolum {
     column-gap: var(--bosluk-m);
   }
@@ -788,6 +876,19 @@ main > .eser-detay:first-child {
 
 /* Masaüstü: 1024px ve üstü */
 @media (min-width: 1024px) {
+  /* Yazı solda, duvar sağda */
+  .salon-duvari {
+    flex-wrap: nowrap;
+  }
+
+  .salon-duvari > .giris {
+    flex: 0 0 21rem;
+  }
+
+  .duvar {
+    flex: 1 1 0;
+  }
+
   .eser-izgarasi {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -911,6 +1012,16 @@ textarea,
   /* Kart yerinden oynamaz: ince pirinç çerçeve ve altı çizili eser adı */
   .eser-karti:hover .paspartu {
     box-shadow: 0 0 0 2px var(--cerceve-pirinc);
+  }
+
+  /* Duvardaki eserde ince açık halka, günün eserinde ad da altı çizili */
+  .duvar .cerceve:hover {
+    box-shadow: 0 0 0 2px var(--duvar-uzeri), 0 10px 18px rgba(0, 0, 0, 0.28);
+  }
+
+  .duvar .gunun-eseri:hover p a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
   }
 
   .eser-karti:hover .eser-adi a {
