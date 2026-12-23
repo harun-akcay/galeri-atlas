@@ -3,16 +3,18 @@
 
 const API_ADRESI = "https://openaccess-api.clevelandart.org/api/artworks/";
 const SAYFA_BOYUTU = 20;
+// Müzenin sunucusu yanıt vermezse sayfa sonsuza kadar beklemesin (milisaniye)
+const SURE_SINIRI = 15000;
 
 // Yalnızca kullandığımız alanları istiyoruz, böylece yanıt küçük kalıyor
 const LISTE_ALANLARI = "id,title,creators,creation_date,creation_date_earliest,technique,type,culture,images";
 const DETAY_ALANLARI = LISTE_ALANLARI + ",department,measurements";
 
 // Verilen adrese istek atar ve gelen JSON'u döndürür.
-// İnternet yoksa fetch, sunucu hata verirse aşağıdaki throw hata fırlatır;
+// İnternet yoksa ya da süre dolarsa fetch, sunucu hata verirse aşağıdaki throw hata fırlatır;
 // hatayı bu fonksiyonu çağıran sayfa try/catch ile yakalar.
 async function veriGetir(adres) {
-  const yanit = await fetch(adres);
+  const yanit = await fetch(adres, { signal: AbortSignal.timeout(SURE_SINIRI) });
 
   if (!yanit.ok) {
     const hata = new Error("API hatası: " + yanit.status);

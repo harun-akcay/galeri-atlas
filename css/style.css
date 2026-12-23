@@ -327,8 +327,48 @@ label {
   color: var(--duvar-uzeri);
 }
 
-.salon-duvari > section {
+.salon-duvari > .giris {
   flex: 1 1 20rem;
+}
+
+.duvar {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.duvar .cerceve {
+  max-width: 100%;
+}
+
+/* Çok uzun ya da çok geniş eserler düzeni bozmasın */
+.duvar img {
+  width: auto;
+  max-height: 11rem;
+}
+
+.duvar .gunun-eseri img {
+  max-height: 22rem;
+}
+
+.duvar h2 {
+  margin: 1rem 0 0;
+  font-family: var(--yazi-metin);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.duvar p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.duvar p a {
+  color: inherit;
+  font-style: italic;
+  text-decoration: none;
 }
 
 .salon-duvari p {
