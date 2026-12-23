@@ -2,6 +2,10 @@
 // Duvar yüklenemezse yalnızca burada mesaj görünür, alttaki galeri çalışmaya devam eder.
 
 const DUVAR_ESER_SAYISI = 5;
+// Telefonda duvara yalnızca ilk üç eser sığar (style.css'teki 600px kuralıyla aynı)
+const TELEFON_ESER_SAYISI = 3;
+// Eserler birlikte asılsın diye en çok bu kadar beklenir (milisaniye)
+const ASMA_BEKLEMESI = 2500;
 
 const duvar = document.getElementById("duvar");
 const duvarDurumu = document.getElementById("duvar-durumu");
@@ -48,15 +52,13 @@ function gununEseriniDoldur(yer, eser, gorsel) {
   yer.append(cerceve, ogeOlustur("h2", "", "Günün eseri"), etiket);
 }
 
-// Eseri getirip yerine asar. Görsel inmeden çerçeve görünmez, yoksa boş kare kalır.
-async function eseriAs(yer, kimlik, doldur) {
+// Eseri getirip yerine koyar ama henüz göstermez. Açılamayan eserin yeri silinir.
+async function eseriHazirla(yer, kimlik, doldur) {
   try {
     const eser = await eserGetir(kimlik);
     const gorsel = await gorseliYukle(eser);
 
     doldur(yer, eser, gorsel);
-    yer.hidden = false;
-    duvarDurumu.textContent = "";
     return true;
   } catch (hata) {
     console.error(hata);
@@ -65,20 +67,40 @@ async function eseriAs(yer, kimlik, doldur) {
   }
 }
 
+function bekle(sure) {
+  return new Promise((tamam) => setTimeout(tamam, sure));
+}
+
 async function duvariKur() {
   duvarDurumu.textContent = "Duvar hazırlanıyor…";
 
   // Yerler baştan sırayla konur; hangi eser önce inerse insin düzen değişmez
-  const asilanlar = duvarinKimlikleri(new Date()).map((kimlik, sira) => {
+  const eserler = duvarinKimlikleri(new Date()).map((kimlik, sira) => {
     const gununEseri = sira === 0;
     const yer = gununEseri ? ogeOlustur("article", "gunun-eseri") : ogeOlustur("a", "cerceve");
     yer.hidden = true;
     duvar.append(yer);
 
-    return eseriAs(yer, kimlik, gununEseri ? gununEseriniDoldur : cerceveyiDoldur);
+    const hazir = eseriHazirla(yer, kimlik, gununEseri ? gununEseriniDoldur : cerceveyiDoldur);
+    return { yer, hazir };
   });
 
-  const sonuclar = await Promise.all(asilanlar);
+  // Ekranda görünecek eserler inince ya da süre dolunca (hangisi önceyse) asmaya başlanır
+  const genisEkran = window.matchMedia("(min-width: 600px)").matches;
+  const gorunecekler = genisEkran ? eserler : eserler.slice(0, TELEFON_ESER_SAYISI);
+  await Promise.race([Promise.all(gorunecekler.map((eser) => eser.hazir)), bekle(ASMA_BEKLEMESI)]);
+
+  // hidden kalkınca CSS'teki asılma hareketi başlar. Geç inen eser hazır olunca asılır.
+  const sonuclar = await Promise.all(eserler.map(async ({ yer, hazir }) => {
+    const asilabilir = await hazir;
+
+    if (asilabilir) {
+      yer.hidden = false;
+      duvarDurumu.textContent = "";
+    }
+
+    return asilabilir;
+  }));
 
   if (!sonuclar.includes(true)) {
     duvarDurumu.textContent = "Duvardaki eserler şu an yüklenemedi. Aşağıdaki galeriye göz atabilirsin.";
