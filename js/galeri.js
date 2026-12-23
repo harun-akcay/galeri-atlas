@@ -21,6 +21,9 @@ let aramaMetni = "";
 let yuklenenEserler = [];
 let toplamEser = 0;
 
+// Yeni eserler gelirken düğmeye tekrar basılırsa ikinci istek atılmaz
+let dahaFazlaBekliyor = false;
+
 // Her isteğe sıra numarası verilir, yalnızca en son isteğin yanıtı gösterilir
 let sonIstek = 0;
 
@@ -98,7 +101,9 @@ function eserleriGoster() {
     : yuklenenEserler;
 
   eserIzgarasi.replaceChildren(...eserler.map(kartOlustur));
-  dahaFazlaDugmesi.hidden = eserler.length === 0;
+  dahaFazlaDugmesi.textContent = "Daha fazla göster";
+  // Bütün sonuçlar geldiyse düğmeye gerek kalmaz
+  dahaFazlaDugmesi.hidden = yuklenenEserler.length >= toplamEser;
 
   if (eserler.length === 0) {
     durumGoster("Bu aramaya uygun eser bulunamadı.", { kutulu: true });
@@ -115,19 +120,54 @@ function hataGoster() {
   });
 }
 
+// Arama kutusuyla filtrelerin şu anki haline uyan eserleri ister
+function eserleriIste(atla) {
+  return eserleriGetir({
+    arama: aramaMetni,
+    tur: turFiltresi.value,
+    donem: DONEMLER.find((donem) => donem.deger === donemFiltresi.value),
+    atla: atla
+  });
+}
+
+/* ---------- Son aramayı hatırlama ---------- */
+function aramayiKaydet() {
+  kayitYaz("sonArama", {
+    arama: aramaMetni,
+    tur: turFiltresi.value,
+    donem: donemFiltresi.value,
+    siralama: siralamaSecimi.value
+  });
+}
+
+// Kaydedilen değer listede yoksa "tümü" seçili kalır
+function listeyiAyarla(liste, deger) {
+  const varMi = Array.from(liste.options).some((secenek) => secenek.value === deger);
+  liste.value = varMi ? deger : "";
+}
+
+function sonAramayiGetir() {
+  const kayit = kayitOku("sonArama", null) || {};
+
+  aramaKutusu.value = typeof kayit.arama === "string" ? kayit.arama : "";
+  listeyiAyarla(turFiltresi, kayit.tur);
+  listeyiAyarla(donemFiltresi, kayit.donem);
+  listeyiAyarla(siralamaSecimi, kayit.siralama);
+}
+
+/* ---------- Eserleri yükleme ---------- */
+// Yeni arama: listeyi baştan yükler
 async function galeriyiYukle() {
   sonIstek++;
   const istekNo = sonIstek;
   aramaMetni = aramaKutusu.value.trim();
   yuklenenEserler = [];
+  dahaFazlaBekliyor = false;
+  aramayiKaydet();
   yukleniyorGoster();
 
   try {
-    const sonuc = await eserleriGetir({
-      arama: aramaMetni,
-      tur: turFiltresi.value,
-      donem: DONEMLER.find((donem) => donem.deger === donemFiltresi.value)
-    });
+    const sonuc = await eserleriIste(0);
 
     // Bu arada yeni bir arama yapıldıysa eski sonuç gösterilmez
     if (istekNo === sonIstek) {
@@ -146,6 +186,42 @@ async function galeriyiYukle() {
   }
 }
 
+// Sıradaki 20 eseri listenin sonuna ekler
+async function dahaFazlaYukle() {
+  if (dahaFazlaBekliyor) {
+    return;
+  }
+
+  const istekNo = sonIstek;
+  dahaFazlaBekliyor = true;
+  dahaFazlaDugmesi.textContent = "Yükleniyor…";
+
+  try {
+    const sonuc = await eserleriIste(yuklenenEserler.length);
+
+    // Beklerken yeni arama yapıldıysa bu eserler artık listeye ait değil
+    if (istekNo !== sonIstek) {
+      return;
+    }
+
+    yuklenenEserler = yuklenenEserler.concat(sonuc.eserler);
+    toplamEser = sonuc.toplam;
+    eserleriGoster();
+  } catch (hata) {
+    if (istekNo !== sonIstek) {
+      return;
+    }
+
+    // Gelmiş eserler ekranda kalır, düğme yeniden denemek için kullanılır
+    console.error(hata);
+    dahaFazlaDugmesi.textContent = "Yüklenemedi, tekrar dene";
+  }
+
+  dahaFazlaBekliyor = false;
+}
+
+dahaFazlaDugmesi.addEventListener("click", dahaFazlaYukle);
+
 aramaFormu.addEventListener("submit", (olay) => {
   // Form sayfayı yenilemesin, aramayı biz yapıyoruz
   olay.preventDefault();
@@ -158,6 +234,8 @@ donemFiltresi.addEventListener("change", galeriyiYukle);
 
 // API sıralama yapamadığı için eldeki eserler burada sıralanır, yeni istek gerekmez
 siralamaSecimi.addEventListener("change", () => {
+  aramayiKaydet();
+
   if (yuklenenEserler.length > 0) {
     eserleriGoster();
   }
@@ -167,5 +245,6 @@ tekrarDeneDugmesi.addEventListener("click", galeriyiYukle);
 
 secenekleriEkle(turFiltresi, TURLER);
 secenekleriEkle(donemFiltresi, DONEMLER);
+sonAramayiGetir();
 
 galeriyiYukle();
