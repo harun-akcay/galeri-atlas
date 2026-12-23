@@ -46,7 +46,7 @@ function kunyeyiDoldur(eser) {
 // Görsel inene kadar çerçevenin içinde yazı durur, böylece boş kare görünmez
 function gorseliGoster(eser) {
   if (!eser.gorsel) {
-    eserGorseli.replaceChildren(ogeOlustur("figcaption", "", "Bu eserin görseli yok."));
+    eserGorseli.replaceChildren(ogeOlustur("figcaption", "", "Bu tablonun görseli yok."));
     return;
   }
 
@@ -79,28 +79,35 @@ function eseriGoster(eser) {
 }
 
 function bulunamadiGoster() {
-  durumGoster("Eser bulunamadı", "Bu adreste bir eser yok. Galeriden başka bir eser seçebilirsin.", { galeriBaglantisi: true });
+  durumGoster("Tablo bulunamadı", "Bu adreste bir tablo yok. Galeriden başka bir tablo seçebilirsin.", { galeriBaglantisi: true });
 }
 
 async function eseriYukle() {
-  durumGoster("Eser yükleniyor…", "");
+  durumGoster("Tablo yükleniyor…", "");
 
   try {
-    eseriGoster(await eserGetir(eserKimligi));
+    const eser = await eserGetir(eserKimligi);
+
+    // Adres elle yazılırsa müzenin heykel, baskı gibi başka eserleri de gelebilir
+    if (eser.tur === "Painting") {
+      eseriGoster(eser);
+    } else {
+      bulunamadiGoster();
+    }
   } catch (hata) {
     console.error(hata);
 
     if (hata.durumKodu === 404) {
       bulunamadiGoster();
     } else {
-      durumGoster("Eser açılamadı", "İnternet bağlantını kontrol edip tekrar dene.", { tekrarDene: true, galeriBaglantisi: true });
+      durumGoster("Tablo açılamadı", "İnternet bağlantını kontrol edip tekrar dene.", { tekrarDene: true, galeriBaglantisi: true });
     }
   }
 }
 
 tekrarDeneDugmesi.addEventListener("click", eseriYukle);
 
-// Kimlik yoksa HTML'deki "Henüz eser seçilmedi" yazısı olduğu gibi kalır.
+// Kimlik yoksa HTML'deki "Henüz tablo seçilmedi" yazısı olduğu gibi kalır.
 // Müzenin kimlikleri yalnızca rakamdır; başka bir şey için istek atılmaz.
 if (eserKimligi) {
   if (/^\d+$/.test(eserKimligi)) {

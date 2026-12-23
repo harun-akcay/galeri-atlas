@@ -103,7 +103,7 @@ async function duvariKur() {
   }));
 
   if (!sonuclar.includes(true)) {
-    duvarDurumu.textContent = "Duvardaki eserler şu an yüklenemedi. Aşağıdaki galeriye göz atabilirsin.";
+    duvarDurumu.textContent = "Duvardaki tablolar şu an yüklenemedi. Aşağıdaki galeriye göz atabilirsin.";
   }
 }
 

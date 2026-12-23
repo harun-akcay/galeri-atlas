@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Galeri Atlas'ta koleksiyonuna eklediğin eserler.">
+  <meta name="description" content="Galeri Atlas'ta koleksiyonuna eklediğin tablolar.">
   <title>Koleksiyonum | Galeri Atlas</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/ortak.js" defer></script>
+  <script src="js/api.js" defer></script>
   <script src="js/kart.js" defer></script>
   <script src="js/koleksiyon.js" defer></script>
 </head>
@@ -44,37 +45,37 @@
   <main>
     <section class="giris" aria-labelledby="sayfa-basligi">
       <h1 id="sayfa-basligi">Koleksiyonum</h1>
-      <p>Galeride beğenip koleksiyonuna eklediğin eserler.</p>
+      <p>Galeride beğenip koleksiyonuna eklediğin tablolar.</p>
     </section>
 
     <section class="koleksiyon" aria-labelledby="koleksiyon-basligi">
-      <h2 id="koleksiyon-basligi" tabindex="-1">Eklediğin eserler</h2>
+      <h2 id="koleksiyon-basligi" tabindex="-1">Eklediğin tablolar</h2>
 
       <div id="koleksiyon-filtreleri" class="filtreler" hidden>
         <div class="filtre">
-          <label for="sanatci-filtresi">Sanatçı</label>
+          <label for="sanatci-filtresi">Ressam</label>
           <select id="sanatci-filtresi" name="sanatci" autocomplete="off">
-            <option value="">Tüm sanatçılar</option>
+            <option value="">Tüm ressamlar</option>
           </select>
         </div>
       </div>
 
-      <!-- Eser sayısı ve çıkarılan eserin adı -->
+      <!-- Tablo sayısı ve çıkarılan tablonun adı -->
       <p id="durum-mesaji" class="durum-mesaji" role="status"></p>
 
       <!-- Koleksiyon boşken görünür -->
       <div id="bos-koleksiyon" class="bos-koleksiyon">
         <p>Duvarın henüz boş</p>
-        <a href="index.html#arama" class="dugme">Eser ara</a>
+        <a href="index.html#arama" class="dugme">Tablo ara</a>
       </div>
 
-      <!-- Eser kartları JavaScript ile eklenecek -->
+      <!-- Tablo kartları JavaScript ile eklenecek -->
       <div id="eser-izgarasi" class="eser-izgarasi"></div>
     </section>
   </main>
 
   <footer class="alt-bolum">
-    <p>Eser verileri <a href="https://openaccess-api.clevelandart.org/">Cleveland Museum of Art API</a>'sinden alınmıştır; bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.</p>
+    <p>Tablo bilgileri <a href="https://openaccess-api.clevelandart.org/">Cleveland Museum of Art API</a>'sinden alınmıştır; bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.</p>
   </footer>
 </body>
 </html>

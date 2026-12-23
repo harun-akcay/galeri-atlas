@@ -1,5 +1,5 @@
-// Koleksiyonum sayfası: localStorage'daki eserleri duvara asar.
-// Eserlerin bütün bilgisi kayıtlı olduğu için API'ye istek atılmaz.
+// Koleksiyonum sayfası: localStorage'daki tabloları duvara asar.
+// Bilgiler kayıtlı olduğu için API'ye yalnızca eksik kalan eski kayıtlarda istek atılır.
 
 const koleksiyonBasligi = document.getElementById("koleksiyon-basligi");
 const filtreKutusu = document.getElementById("koleksiyon-filtreleri");
@@ -8,13 +8,13 @@ const durumMesaji = document.getElementById("durum-mesaji");
 const bosKoleksiyon = document.getElementById("bos-koleksiyon");
 const eserIzgarasi = document.getElementById("eser-izgarasi");
 
-// Sanatçısı bilinmeyen eserlerde "sanatci" alanında köken yazar;
+// Ressamı bilinmeyen tablolarda "sanatci" alanında köken yazar;
 // filtrede bunlar tek seçenekte toplanır
 function sanatciAdi(eser) {
-  return eser.sanatciBelli ? eser.sanatci : "Bilinmeyen sanatçı";
+  return eser.sanatciBelli ? eser.sanatci : "Bilinmeyen ressam";
 }
 
-// Koleksiyondaki sanatçıları listeye yazar, seçili olan duruyorsa korur
+// Koleksiyondaki ressamları listeye yazar, seçili olan duruyorsa korur
 function sanatcilariListele(eserler) {
   const secili = sanatciFiltresi.value;
   // Set aynı adı bir kez tutar
@@ -26,7 +26,7 @@ function sanatcilariListele(eserler) {
     return secenek;
   });
 
-  // İlk seçenek ("Tüm sanatçılar") HTML'den gelir ve yerinde kalır
+  // İlk seçenek ("Tüm ressamlar") HTML'den gelir ve yerinde kalır
   sanatciFiltresi.replaceChildren(sanatciFiltresi.options[0], ...secenekler);
   sanatciFiltresi.value = sanatcilar.includes(secili) ? secili : "";
 }
@@ -49,7 +49,7 @@ function koleksiyonuGoster() {
 
   bosKoleksiyon.hidden = koleksiyon.length > 0;
   filtreKutusu.hidden = koleksiyon.length === 0;
-  durumMesaji.textContent = koleksiyon.length > 0 ? `${eserler.length} eser` : "";
+  durumMesaji.textContent = koleksiyon.length > 0 ? `${eserler.length} tablo` : "";
   eserIzgarasi.replaceChildren(...eserler.map((eser) => kartOlustur(eser, cikarmaDugmesiOlustur)));
 }
 
@@ -61,7 +61,7 @@ function eseriCikar(eser) {
   koleksiyonuGoster();
 
   if (koleksiyondaMi(eser.id)) {
-    durumMesaji.textContent = "Eser çıkarılamadı, tarayıcı kayda izin vermiyor.";
+    durumMesaji.textContent = "Tablo çıkarılamadı, tarayıcı kayda izin vermiyor.";
     return;
   }
 
@@ -72,6 +72,27 @@ function eseriCikar(eser) {
   const kalanlar = eserIzgarasi.querySelectorAll("button");
   const siradaki = kalanlar[Math.min(Math.max(sira, 0), kalanlar.length - 1)];
   (siradaki || koleksiyonBasligi).focus({ preventScroll: true });
+}
+
+// Tablo ölçüleri siteye sonradan eklendi. Oranı olmayan eski kayıtlar bir kez
+// API'den yenilenir; yenilenemeyen kayıt olduğu gibi kalır.
+async function eskiKayitlariYenile() {
+  const eskiler = koleksiyonuOku().filter((eser) => eser.oran === undefined);
+
+  if (eskiler.length === 0) {
+    return;
+  }
+
+  const sonuclar = await Promise.allSettled(eskiler.map((eser) => eserGetir(eser.id)));
+  const yeniler = sonuclar
+    .filter((sonuc) => sonuc.status === "fulfilled")
+    .map((sonuc) => sonuc.value);
+
+  // Koleksiyon yeniden okunur, çünkü beklerken bir tablo çıkarılmış olabilir
+  kayitYaz("koleksiyon", koleksiyonuOku().map((eser) => {
+    return yeniler.find((yeni) => yeni.id === eser.id) || eser;
+  }));
+  koleksiyonuGoster();
 }
 
 sanatciFiltresi.addEventListener("change", koleksiyonuGoster);
@@ -86,3 +107,4 @@ window.addEventListener("pageshow", (olay) => {
 });
 
 koleksiyonuGoster();
+eskiKayitlariYenile();

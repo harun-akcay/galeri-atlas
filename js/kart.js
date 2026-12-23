@@ -161,7 +161,7 @@ function kartOlustur(eser, dugmeOlustur = eklemeDugmesiOlustur) {
 // Eserler yüklenirken kartların yerini tutan boş (iskelet) kart
 function iskeletOlustur() {
   const kart = ogeOlustur("div", "eser-karti iskelet");
-  // Ekran okuyucu boş kartları okumasın, "Eserler yükleniyor…" yazısı yeterli
+  // Ekran okuyucu boş kartları okumasın, "Tablolar yükleniyor…" yazısı yeterli
   kart.setAttribute("aria-hidden", "true");
   kart.append(
     ogeOlustur("div", "paspartu"),

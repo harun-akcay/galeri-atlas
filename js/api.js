@@ -1,4 +1,4 @@
-// Cleveland Sanat Müzesi'nin açık API'sinden eser verisi çeken fonksiyonlar.
+// Cleveland Sanat Müzesi'nin açık API'sinden tablo bilgisi çeken fonksiyonlar.
 // Belge: https://openaccess-api.clevelandart.org/ (anahtar gerekmez)
 
 const API_ADRESI = "https://openaccess-api.clevelandart.org/api/artworks/";
@@ -7,7 +7,7 @@ const SAYFA_BOYUTU = 20;
 const SURE_SINIRI = 15000;
 
 // Yalnızca kullandığımız alanları istiyoruz, böylece yanıt küçük kalıyor
-const LISTE_ALANLARI = "id,title,creators,creation_date,creation_date_earliest,technique,type,culture,images";
+const LISTE_ALANLARI = "id,title,creators,creation_date,creation_date_earliest,technique,type,culture,dimensions,images";
 const DETAY_ALANLARI = LISTE_ALANLARI + ",department,measurements";
 
 // Verilen adrese istek atar ve gelen JSON'u döndürür.
@@ -18,7 +18,7 @@ async function veriGetir(adres) {
 
   if (!yanit.ok) {
     const hata = new Error("API hatası: " + yanit.status);
-    // Detay sayfası "eser yok" (404) ile bağlantı sorununu buradan ayırır
+    // Detay sayfası "tablo yok" (404) ile bağlantı sorununu buradan ayırır
     hata.durumKodu = yanit.status;
     throw hata;
   }
@@ -26,9 +26,27 @@ async function veriGetir(adres) {
   return yanit.json();
 }
 
+// API "c. 1480" yazar; baştaki c. (circa) "yaklaşık" demektir
+function yiliCevir(yil) {
+  return (yil || "").replace(/^c\.\s*/, "yaklaşık ");
+}
+
+// API ölçüyü metre verir: 0.505 → 50.5 cm. Ölçüsü bilinmeyen tabloda null döner.
+function santimetreyeCevir(metre) {
+  return metre ? Math.round(metre * 1000) / 10 : null;
+}
+
+// Görselin eni / boyu; 1'den büyükse tablo yataydır. API bu sayıları yazı olarak verir.
+function oranHesapla(gorsel) {
+  const oran = Number(gorsel?.width) / Number(gorsel?.height);
+  return Number.isFinite(oran) && oran > 0 ? oran : null;
+}
+
 // API'nin uzun kaydını sayfalarda kullanacağımız sade nesneye çevirir
 function eseriSadelestir(kayit) {
   const koken = (kayit.culture || []).join(", ");
+  // unframed: tablonun çerçevesiz ölçüsü
+  const cercevesiz = kayit.dimensions?.unframed;
 
   // Örnek: "Claude Monet (French, 1840–1926)" → ad ve parantez içi ayrılır
   const tamAd = kayit.creators?.[0]?.description || "";
@@ -43,42 +61,48 @@ function eseriSadelestir(kayit) {
 
   return {
     id: kayit.id,
-    ad: kayit.title || "Adsız eser",
-    // Bazı eserlerin sanatçısı bilinmiyor; onun yerine kökeni yazıyoruz
-    sanatci: sanatci || koken || "Bilinmeyen sanatçı",
-    // Yukarıdaki yazı gerçek bir sanatçı adı mı, yoksa yerine yazılan köken mi?
+    ad: kayit.title || "Adsız tablo",
+    // Bazı tabloların ressamı bilinmiyor; onun yerine kökeni yazıyoruz
+    sanatci: sanatci || koken || "Bilinmeyen ressam",
+    // Yukarıdaki yazı gerçek bir ressam adı mı, yoksa yerine yazılan köken mi?
     sanatciBelli: sanatci !== "",
     uyruk: uyruk,
-    yil: kayit.creation_date || "",
+    yil: yiliCevir(kayit.creation_date),
     baslangicYili: kayit.creation_date_earliest,
     teknik: kayit.technique || "",
     tur: kayit.type || "",
     koken: koken,
     bolum: kayit.department || "",
     olcu: kayit.measurements || "",
+    // Santimetre olarak en ve boy
+    en: santimetreyeCevir(cercevesiz?.width),
+    boy: santimetreyeCevir(cercevesiz?.height),
+    oran: oranHesapla(kayit.images?.web),
     gorsel: kayit.images?.web?.url || ""
   };
 }
 
-// Eser listesini getirir. Verilmeyen seçenek listeyi daraltmaz.
-// arama: aranan metin, tur: API'deki tür adı, donem: DONEMLER dizisinin bir öğesi
-// atla: baştan kaç eserin atlanacağı ("Daha fazla göster" için)
-async function eserleriGetir({ arama = "", tur = "", donem = {}, atla = 0 } = {}) {
+// Yağlı boya tabloların listesini getirir. Verilmeyen seçenek listeyi daraltmaz.
+// arama: aranan metin, konu: KONULAR'daki İngilizce kelime, donem: DONEMLER dizisinin bir öğesi
+// atla: baştan kaç tablonun atlanacağı ("Daha fazla göster" için)
+async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0 } = {}) {
   // URLSearchParams boşluk ve Türkçe harfleri adrese uygun hale getirir
   const parametreler = new URLSearchParams({
     cc0: 1,
     has_image: 1,
+    // Yalnızca type=Painting suluboya ve mürekkep resimleri de getiriyor
+    type: "Painting",
+    medium: "oil",
     limit: SAYFA_BOYUTU,
     skip: atla,
     fields: LISTE_ALANLARI
   });
 
-  if (arama) {
-    parametreler.set("q", arama);
-  }
+  // API'de konu alanı yok; konu kelimesi aranan metnin yanına eklenir ("monet landscape")
+  const kelimeler = [arama, konu].filter(Boolean).join(" ");
 
-  if (tur) {
-    parametreler.set("type", tur);
+  if (kelimeler) {
+    parametreler.set("q", kelimeler);
   }
 
   if (donem.ilkYil !== undefined) {
@@ -97,7 +121,7 @@ async function eserleriGetir({ arama = "", tur = "", donem = {}, atla = 0 } = {}
   };
 }
 
-// Tek bir eserin ayrıntılarını kimliğiyle getirir
+// Tek bir tablonun ayrıntılarını kimliğiyle getirir
 async function eserGetir(id) {
   const sonuc = await veriGetir(API_ADRESI + encodeURIComponent(id) + "?fields=" + DETAY_ALANLARI);
 

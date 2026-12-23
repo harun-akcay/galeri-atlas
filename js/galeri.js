@@ -1,9 +1,9 @@
-// Ana sayfa: API'den gelen eserleri ızgaraya yerleştirir ve
+// Ana sayfa: API'den gelen tabloları ızgaraya yerleştirir ve
 // yükleniyor, hata, boş sonuç durumlarını gösterir
 
 const aramaFormu = document.getElementById("arama-formu");
 const aramaKutusu = document.getElementById("arama");
-const turFiltresi = document.getElementById("tur-filtresi");
+const konuFiltresi = document.getElementById("konu-filtresi");
 const donemFiltresi = document.getElementById("donem-filtresi");
 const siralamaSecimi = document.getElementById("siralama");
 const eserIzgarasi = document.getElementById("eser-izgarasi");
@@ -37,7 +37,7 @@ function secenekleriEkle(liste, secenekler) {
 }
 
 // Yıla göre karşılaştırır. yon 1 ise en eski, -1 ise en yeni başta;
-// yılı bilinmeyen eserler iki durumda da sona gider
+// yılı bilinmeyen tablolar iki durumda da sona gider
 function yilaGore(yon) {
   return (a, b) => {
     const aVar = Number.isFinite(a.baslangicYili);
@@ -53,13 +53,13 @@ const SIRALAMALAR = {
   "en-eski": { karsilastir: yilaGore(1), aciklama: "yıla göre" },
   "en-yeni": { karsilastir: yilaGore(-1), aciklama: "yıla göre" },
   "ada-gore": {
-    // Eser adları İngilizce; tırnak ve parantez sıralamayı etkilemesin
+    // Tablo adları İngilizce; tırnak ve parantez sıralamayı etkilemesin
     karsilastir: (a, b) => a.ad.localeCompare(b.ad, "en", { ignorePunctuation: true }),
     aciklama: "ada göre"
   }
 };
 
-// Eser listesinin üstündeki yazıyı değiştirir.
+// Tablo listesinin üstündeki yazıyı değiştirir.
 // kutulu: yazı çerçeveli kutuda dursun mu, tekrarDene: düğme görünsün mü
 function durumGoster(mesaj, { kutulu = false, tekrarDene = false } = {}) {
   durumMesaji.textContent = mesaj;
@@ -68,25 +68,25 @@ function durumGoster(mesaj, { kutulu = false, tekrarDene = false } = {}) {
 }
 
 function yukleniyorGoster() {
-  durumGoster("Eserler yükleniyor…");
+  durumGoster("Tablolar yükleniyor…");
   dahaFazlaDugmesi.hidden = true;
   eserIzgarasi.replaceChildren(...Array.from({ length: ISKELET_SAYISI }, iskeletOlustur));
 }
 
-// Kaç eser bulunduğunu ve nasıl sıralandığını anlatan yazı
+// Kaç tablo bulunduğunu ve nasıl sıralandığını anlatan yazı
 function sonucYazisi() {
   const cumleler = [];
   const sayi = toplamEser.toLocaleString("tr-TR");
   const siralama = SIRALAMALAR[siralamaSecimi.value];
 
   if (aramaMetni) {
-    cumleler.push(`“${aramaMetni}” için ${sayi} eser bulundu.`);
-  } else if (turFiltresi.value || donemFiltresi.value) {
-    cumleler.push(`${sayi} eser bulundu.`);
+    cumleler.push(`“${aramaMetni}” için ${sayi} tablo bulundu.`);
+  } else if (konuFiltresi.value || donemFiltresi.value) {
+    cumleler.push(`${sayi} tablo bulundu.`);
   }
 
   if (siralama && yuklenenEserler.length > 1) {
-    cumleler.push(`Yüklenen ${yuklenenEserler.length} eser ${siralama.aciklama} sıralandı.`);
+    cumleler.push(`Yüklenen ${yuklenenEserler.length} tablo ${siralama.aciklama} sıralandı.`);
   }
 
   return cumleler.join(" ");
@@ -106,7 +106,7 @@ function eserleriGoster() {
   dahaFazlaDugmesi.hidden = yuklenenEserler.length >= toplamEser;
 
   if (eserler.length === 0) {
-    durumGoster("Bu aramaya uygun eser bulunamadı.", { kutulu: true });
+    durumGoster("Bu aramaya uygun tablo bulunamadı.", { kutulu: true });
   } else {
     durumGoster(sonucYazisi());
   }
@@ -114,7 +114,7 @@ function eserleriGoster() {
 
 function hataGoster() {
   eserIzgarasi.replaceChildren();
-  durumGoster("Eserler alınamadı. İnternet bağlantını kontrol edip tekrar dene.", {
+  durumGoster("Tablolar alınamadı. İnternet bağlantını kontrol edip tekrar dene.", {
     kutulu: true,
     tekrarDene: true
   });
@@ -124,7 +124,7 @@ function hataGoster() {
 function eserleriIste(atla) {
   return eserleriGetir({
     arama: aramaMetni,
-    tur: turFiltresi.value,
+    konu: konuFiltresi.value,
     donem: DONEMLER.find((donem) => donem.deger === donemFiltresi.value),
     atla: atla
   });
@@ -134,7 +134,7 @@ function eserleriIste(atla) {
 function aramayiKaydet() {
   kayitYaz("sonArama", {
     arama: aramaMetni,
-    tur: turFiltresi.value,
+    konu: konuFiltresi.value,
     donem: donemFiltresi.value,
     siralama: siralamaSecimi.value
   });
@@ -150,7 +150,7 @@ function sonAramayiGetir() {
   const kayit = kayitOku("sonArama", null) || {};
 
   aramaKutusu.value = typeof kayit.arama === "string" ? kayit.arama : "";
-  listeyiAyarla(turFiltresi, kayit.tur);
+  listeyiAyarla(konuFiltresi, kayit.konu);
   listeyiAyarla(donemFiltresi, kayit.donem);
   listeyiAyarla(siralamaSecimi, kayit.siralama);
 }
@@ -228,8 +228,8 @@ aramaFormu.addEventListener("submit", (olay) => {
   galeriyiYukle();
 });
 
-// Tür ve dönem değişince liste API'den yeniden istenir
-turFiltresi.addEventListener("change", galeriyiYukle);
+// Konu ve dönem değişince liste API'den yeniden istenir
+konuFiltresi.addEventListener("change", galeriyiYukle);
 donemFiltresi.addEventListener("change", galeriyiYukle);
 
 // API sıralama yapamadığı için eldeki eserler burada sıralanır, yeni istek gerekmez
@@ -243,7 +243,7 @@ siralamaSecimi.addEventListener("change", () => {
 
 tekrarDeneDugmesi.addEventListener("click", galeriyiYukle);
 
-secenekleriEkle(turFiltresi, TURLER);
+secenekleriEkle(konuFiltresi, KONULAR);
 secenekleriEkle(donemFiltresi, DONEMLER);
 sonAramayiGetir();
 

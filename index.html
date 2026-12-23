@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Galeri Atlas: kamu malı sanat eserlerini keşfedebileceğin sanal galeri.">
+  <meta name="description" content="Galeri Atlas: kamu malı yağlı boya tabloları keşfedebileceğin sanal galeri.">
   <title>Galeri | Galeri Atlas</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -48,7 +48,7 @@
     <div class="salon-duvari">
       <section class="giris" aria-labelledby="sayfa-basligi">
         <h1 id="sayfa-basligi">Kendi duvarını kur</h1>
-        <p>Cleveland Sanat Müzesi'nin açık koleksiyonunda gez, beğendiğin eserleri koleksiyonuna ekle.</p>
+        <p>Cleveland Sanat Müzesi'nin açık koleksiyonunda gez, beğendiğin tabloları koleksiyonuna ekle.</p>
       </section>
 
       <!-- Günün eseri ve dört küçük eser JavaScript ile eklenecek -->
@@ -58,19 +58,19 @@
     </div>
 
     <section class="galeri" aria-labelledby="galeri-basligi">
-      <h2 id="galeri-basligi">Eserler</h2>
+      <h2 id="galeri-basligi">Bütün tablolar</h2>
 
       <form id="arama-formu" class="arama-formu" role="search">
-        <label for="arama">Eser veya sanatçı ara</label>
+        <label for="arama">Tablo veya ressam ara</label>
         <input type="search" id="arama" name="arama" placeholder="Örneğin: Monet" autocomplete="off">
         <button type="submit">Ara</button>
       </form>
 
       <div class="filtreler">
         <div class="filtre">
-          <label for="tur-filtresi">Tür</label>
-          <select id="tur-filtresi" name="tur" autocomplete="off">
-            <option value="">Tüm türler</option>
+          <label for="konu-filtresi">Konu</label>
+          <select id="konu-filtresi" name="konu" autocomplete="off">
+            <option value="">Tüm konular</option>
           </select>
         </div>
         <div class="filtre">
@@ -85,7 +85,7 @@
             <option value="">Varsayılan</option>
             <option value="en-eski">En eski</option>
             <option value="en-yeni">En yeni</option>
-            <option value="ada-gore">Eser adı (A–Z)</option>
+            <option value="ada-gore">Tablo adı (A–Z)</option>
           </select>
         </div>
       </div>
@@ -96,7 +96,7 @@
         <button type="button" id="tekrar-dene" hidden>Tekrar dene</button>
       </div>
 
-      <!-- Eser kartları JavaScript ile eklenecek -->
+      <!-- Tablo kartları JavaScript ile eklenecek -->
       <div id="eser-izgarasi" class="eser-izgarasi"></div>
 
       <button type="button" id="daha-fazla" class="daha-fazla">Daha fazla göster</button>
@@ -104,7 +104,7 @@
   </main>
 
   <footer class="alt-bolum">
-    <p>Eser verileri <a href="https://openaccess-api.clevelandart.org/">Cleveland Museum of Art API</a>'sinden alınmıştır; bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.</p>
+    <p>Tablo bilgileri <a href="https://openaccess-api.clevelandart.org/">Cleveland Museum of Art API</a>'sinden alınmıştır; bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.</p>
   </footer>
 </body>
 </html>

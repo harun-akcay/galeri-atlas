@@ -26,7 +26,8 @@ function kayitYaz(anahtar, deger) {
 // kimliği değil tamamı kaydedilir, Koleksiyonum sayfası API'ye sormadan çizebilsin.
 function koleksiyonuOku() {
   const kayit = kayitOku("koleksiyon", []);
-  return Array.isArray(kayit) ? kayit.filter((eser) => eser && eser.id) : [];
+  // Sitede artık yalnızca tablolar var; eskiden eklenmiş heykel, baskı gibi eserler atlanır
+  return Array.isArray(kayit) ? kayit.filter((eser) => eser?.id && eser.tur === "Painting") : [];
 }
 
 function koleksiyondaMi(id) {
