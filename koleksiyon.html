@@ -13,6 +13,7 @@
   <script src="js/yedek.js" defer></script>
   <script src="js/kart.js" defer></script>
   <script src="js/pencere.js" defer></script>
+  <script src="js/duvarim.js" defer></script>
   <script src="js/koleksiyon.js" defer></script>
 </head>
 <body>
@@ -51,7 +52,7 @@
       <p>Astığın tablolar gerçek boyutlarıyla burada. Yanlarındaki kişi 170 cm.</p>
     </section>
 
-    <section class="duvarim" aria-label="Senin duvarın">
+    <section id="duvarim" class="duvarim" aria-label="Senin duvarın">
       <!-- Tablolar çoksa duvar uzar ve yana kayar -->
       <div id="oda" class="oda" role="group" aria-label="Yana kayan duvar" tabindex="0">
         <div id="duvar-yuzeyi" class="duvar-yuzeyi">
@@ -60,6 +61,30 @@
           <div id="asili-tablolar"></div>
         </div>
       </div>
+
+      <!-- Duvar boşken gizli -->
+      <div id="duvar-secenekleri" class="duvar-secenekleri" hidden>
+        <fieldset>
+          <legend>Duvar</legend>
+          <div class="secenekler">
+            <label class="yesil"><input type="radio" name="renk" value="yesil" autocomplete="off"> Yeşil</label>
+            <label class="bordo"><input type="radio" name="renk" value="bordo" autocomplete="off"> Bordo</label>
+            <label class="lacivert"><input type="radio" name="renk" value="lacivert" autocomplete="off"> Lacivert</label>
+            <label class="antrasit"><input type="radio" name="renk" value="antrasit" autocomplete="off"> Antrasit</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Çerçeve</legend>
+          <div class="secenekler">
+            <label class="ahsap"><input type="radio" name="cerceve" value="ahsap" autocomplete="off"> Ahşap</label>
+            <label class="pirinc"><input type="radio" name="cerceve" value="pirinc" autocomplete="off"> Pirinç</label>
+            <label class="beyaz"><input type="radio" name="cerceve" value="beyaz" autocomplete="off"> Beyaz</label>
+          </div>
+        </fieldset>
+        <button type="button" id="yan-yana-diz" class="cizgili">Yan yana diz</button>
+      </div>
+
+      <p id="duvar-yardimi" class="duvar-notu" hidden>Tabloyu sürükleyerek taşı, tıklayarak büyüt. Klavyede ok tuşları taşır, Delete duvardan indirir.</p>
       <p id="duvar-notu" class="duvar-notu" role="status"></p>
     </section>
 

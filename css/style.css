@@ -569,6 +569,10 @@ label {
   --cerceve: 0 0 0 5px #1B1B1A;
 }
 
+.beyaz {
+  --cerceve: 0 0 0 2px #C9C5B9, 0 0 0 11px #EFECE4;
+}
+
 .tablo-etiketi {
   width: max(100%, 9.5rem);
   max-width: calc(var(--m) * max(var(--en), 1));
@@ -1355,11 +1359,112 @@ main > .eser-detay:first-child {
   height: calc(var(--m) * 1.7);
 }
 
+/* Öne alınan tablo da kişinin arkasında kalır */
+#asili-tablolar {
+  isolation: isolate;
+}
+
+/* Seçilebilen duvar renkleri */
+.yesil {
+  --duvar: #23413B;
+}
+
+.bordo {
+  --duvar: #5A2327;
+}
+
+.lacivert {
+  --duvar: #20304A;
+}
+
+.antrasit {
+  --duvar: #2F3130;
+}
+
 /* --x soldan, --y yerden tablonun ortasına kadar */
 .duvarim .tablo {
   position: absolute;
+  cursor: grab;
+  /* Parmakla sürüklerken sayfa kaymasın */
+  touch-action: none;
+  user-select: none;
   bottom: calc(var(--parke-boyu) + var(--m) * (var(--y) - var(--boy) / 2));
   left: calc(var(--m) * (var(--x) - var(--en) / 2));
+}
+
+.duvarim .tablo.tutuluyor {
+  cursor: grabbing;
+}
+
+/* Duvarın altındaki renk, çerçeve ve dizme seçenekleri */
+.duvar-secenekleri {
+  --odak: var(--vurgu);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bosluk-s) var(--bosluk-l);
+  padding: var(--bosluk-m) var(--yan-bosluk) 0;
+}
+
+.duvar-secenekleri fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.duvar-secenekleri legend {
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.secenekler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--bosluk-s);
+}
+
+.secenekler label {
+  /* Yuvarlağın rengi; duvar renklerinde --duvar'dan gelir */
+  --ornek: var(--duvar);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--dokunma-yuksekligi);
+  cursor: pointer;
+}
+
+.secenekler .ahsap {
+  --ornek: var(--cerceve-ahsap);
+}
+
+.secenekler .pirinc {
+  --ornek: var(--cerceve-pirinc);
+}
+
+.secenekler .beyaz {
+  --ornek: #EFECE4;
+}
+
+/* Seçenek, rengin kendisini gösteren bir yuvarlak; seçilince çevresinde halka olur */
+.secenekler input {
+  appearance: none;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--alan-cerceve);
+  border-radius: 50%;
+  background-color: var(--ornek);
+  cursor: pointer;
+}
+
+.secenekler input:checked {
+  border-color: var(--zemin);
+  box-shadow: 0 0 0 2px var(--metin);
 }
 
 .duvar-notu {
@@ -1664,6 +1769,15 @@ select,
 textarea,
 .paspartu {
   transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* "Yan yana diz" tabloları yerlerine kaydırır; sürüklerken gecikme olmasın */
+.duvarim .tablo:not(.tutuluyor) {
+  transition: left 0.5s, bottom 0.5s;
+}
+
+.oda {
+  transition: background-color 0.5s;
 }
 
 .sergi-gorseli img,
