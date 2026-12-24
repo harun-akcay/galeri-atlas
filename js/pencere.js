@@ -220,6 +220,14 @@ function pencereyeBagla(baglanti, tablo, kutu) {
   });
 }
 
+// Görseline ya da adına tıklanınca pencereyi açan tablo kartı
+function pencereliKartOlustur(tablo, dugmeOlustur) {
+  const kart = sergiKartiOlustur(tablo, dugmeOlustur);
+  kart.querySelectorAll("a").forEach((baglanti) => pencereyeBagla(baglanti, tablo, kart));
+
+  return kart;
+}
+
 /* ---------- Yakınlaşma ---------- */
 function yakinlasmayiAyarla(yakin) {
   yakinlasmaDugmesi.setAttribute("aria-pressed", String(yakin));

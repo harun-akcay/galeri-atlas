@@ -313,16 +313,40 @@ label {
   color: var(--metin);
 }
 
-/* ---------- 4. Alt bölüm ---------- */
+/* ---------- 4. Alt bölüm (Grid) ---------- */
 .alt-bolum {
-  padding: var(--bosluk-m) var(--yan-bosluk);
+  display: grid;
+  gap: var(--bosluk-l);
+  padding: var(--bosluk-l) var(--yan-bosluk);
   border-top: 1px solid var(--cizgi);
   color: var(--soluk);
   font-size: 0.875rem;
 }
 
+.alt-bolum h2 {
+  margin: 0 0 var(--bosluk-xs);
+  color: var(--metin);
+  font-family: var(--yazi-metin);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .alt-bolum p {
+  max-width: 22rem;
+  margin: var(--bosluk-xs) 0 0;
+}
+
+.alt-bolum ul {
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Parmakla rahat basılsın diye satırlar yüksek */
+.alt-bolum li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
 }
 
 /* Beş yüzyıllık duvar: yana kayan bir şerit, her dönem kendi renginde bir bölüm.
@@ -973,37 +997,7 @@ label {
   color: var(--metin);
 }
 
-/* ---------- 7. Eser ızgarası (Grid) ve kartlar ---------- */
-.eser-izgarasi {
-  display: grid;
-  /* Telefonda tek sütun; 600px ve 1024px'te sütun sayısı artar */
-  grid-template-columns: 1fr;
-  gap: 3rem 2rem;
-}
-
-.eser-karti {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bosluk-s);
-}
-
-/* Beyaz paspartu: görseller farklı oranlarda olsa da kartlar hizalı kalır */
-.paspartu {
-  display: block;
-  aspect-ratio: 1;
-  /* Dikey görseller kutuyu uzatmasın */
-  min-height: 0;
-  padding: var(--paspartu-payi);
-  border: 1px solid var(--cizgi);
-  background-color: var(--paspartu);
-}
-
-.paspartu img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
+/* ---------- 7. Tablo kartları (Flexbox) ---------- */
 /* Açılamayan görselin yerine geçen yazı */
 .gorsel-yok {
   display: flex;
@@ -1013,7 +1007,7 @@ label {
   color: var(--cerceve-ahsap);
 }
 
-/* Ana sayfadaki sergi: tablolar kırpılmadan, kendi oranlarında sıralanır (Flexbox).
+/* Tablo kartları: tablolar kırpılmadan, kendi oranlarında sıralanır (Flexbox).
    --oran (en / boy) değerini JavaScript verir. Genişlik orana göre büyüdüğü için
    aynı sıradaki tabloların boyu eşit olur. */
 .sergi {
@@ -1050,6 +1044,8 @@ label {
 
 .sergi-etiketi {
   display: flex;
+  /* Dar kartta düğme yazının altına iner, kelimeler bölünmez */
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--bosluk-xs);
@@ -1058,6 +1054,7 @@ label {
 
 /* Uzun bir kelime kartı genişletmesin */
 .sergi-yazisi {
+  flex: 1 1 5.5rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1144,61 +1141,9 @@ label {
   width: 45%;
 }
 
-/* Müze etiketi: sanatçı, uyruk ve yıllar, eser adı, teknik */
-.etiket p {
-  margin: 0;
-}
-
-.etiket .sanatci {
-  font-weight: 600;
-}
-
-.etiket .uyruk,
-.etiket .teknik {
-  color: var(--soluk);
-  font-size: 0.875rem;
-}
-
-.etiket .eser-adi {
-  margin: var(--bosluk-xs) 0;
-  font-family: var(--yazi-baslik);
-  font-size: 1.25rem;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.25;
-}
-
 .eser-adi a {
   color: inherit;
   text-decoration: none;
-}
-
-.eser-adi .yil {
-  font-style: normal;
-}
-
-/* Düğmeler, etiket uzunluğu değişse de aynı satırda hizalanır */
-.eser-karti button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--bosluk-xs);
-  align-self: flex-start;
-  margin-top: auto;
-  padding: 0;
-  border-color: transparent;
-  /* Çerçeve yok; bu köşe yalnızca klavye odağının halkasında görünür */
-  border-radius: 0.5rem;
-  background-color: transparent;
-  color: inherit;
-  font-size: 0.875rem;
-}
-
-.eser-karti .simge {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  /* Simgenin iç boşluğu kadar sola: çizgisi etiketle aynı hizada başlar */
-  margin-left: -0.1875rem;
 }
 
 .daha-fazla {
@@ -1513,11 +1458,6 @@ main > .eser-detay:first-child {
   color: #1A1207;
   font-size: 0.8125rem;
   font-weight: 600;
-}
-
-/* Listedeki tablolar da ahşap çerçeveli */
-.koleksiyon .paspartu {
-  border: 6px solid var(--cerceve-ahsap);
 }
 
 .koleksiyon .filtreler {
@@ -1871,8 +1811,8 @@ main > .eser-detay:first-child {
     width: 2.25rem;
   }
 
-  .eser-izgarasi {
-    grid-template-columns: repeat(2, 1fr);
+  .alt-bolum {
+    grid-template-columns: 2fr 1fr 1.5fr;
   }
 
   /* Form alanları iki sütun */
@@ -1900,10 +1840,6 @@ main > .eser-detay:first-child {
 
 /* Masaüstü: 1024px ve üstü */
 @media (min-width: 1024px) {
-  .eser-izgarasi {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
   /* Görsel ve künye yan yana */
   .eser:not(.eser-yok) {
     grid-template-columns: repeat(2, 1fr);
@@ -1973,8 +1909,7 @@ a,
 button,
 input,
 select,
-textarea,
-.paspartu {
+textarea {
   transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
@@ -2033,14 +1968,6 @@ textarea,
     box-shadow: inset 0 0 0 1px currentColor;
   }
 
-  /* Karttaki çerçevesiz düğmede yazının altı çizilir */
-  .eser-karti button:hover {
-    border-color: transparent;
-    background-color: transparent;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-
   input:hover,
   select:hover,
   textarea:hover {
@@ -2049,11 +1976,6 @@ textarea,
 
   .ana-menu a:hover {
     color: var(--duvar-uzeri);
-  }
-
-  /* Kart yerinden oynamaz: ince pirinç çerçeve ve altı çizili eser adı */
-  .eser-karti:hover .paspartu {
-    box-shadow: 0 0 0 2px var(--cerceve-pirinc);
   }
 
   .cizgili:hover,
@@ -2131,11 +2053,6 @@ textarea,
   }
 
   .sergi-karti:hover .eser-adi a {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-  }
-
-  .eser-karti:hover .eser-adi a {
     text-decoration: underline;
     text-decoration-thickness: 1px;
   }

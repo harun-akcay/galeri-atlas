@@ -1,4 +1,4 @@
-// Eser kartını oluşturan fonksiyonlar. Kartlar galeri, detay ve koleksiyon
+// Tablo kartını oluşturan fonksiyonlar. Kartlar galeri, detay ve Duvarım
 // sayfalarında aynı görünsün diye tek yerde yazıldı.
 
 // Yeni bir HTML öğesi oluşturur. Yazı textContent ile eklenir,
@@ -67,35 +67,8 @@ function gorselBaglantisiOlustur(eser, sinif) {
   return baglanti;
 }
 
-// Müze etiketi: sanatçı, uyruk ve yıllar, eser adı ve yılı, teknik
-function etiketOlustur(eser) {
-  const etiket = ogeOlustur("div", "etiket");
-  etiket.append(ogeOlustur("p", "sanatci", eser.sanatci));
-
-  if (eser.uyruk) {
-    etiket.append(ogeOlustur("p", "uyruk", eser.uyruk));
-  }
-
-  const baslik = ogeOlustur("h3", "eser-adi");
-  const baglanti = ogeOlustur("a", "", eser.ad);
-  baglanti.href = detayAdresiOlustur(eser);
-  baslik.append(baglanti);
-
-  if (eser.yil) {
-    baslik.append(ogeOlustur("span", "yil", ", " + eser.yil));
-  }
-
-  etiket.append(baslik);
-
-  if (eser.teknik) {
-    etiket.append(ogeOlustur("p", "teknik", eser.teknik));
-  }
-
-  return etiket;
-}
-
 /* ---------- "Duvarıma as" düğmesi ---------- */
-// Karttaki çerçevesiz düğme: solda simge, yanında yazı
+// Karttaki yuvarlak düğme: ortada simge; yazısını ekran okuyucu okur
 function kartDugmesiOlustur(cizgi, yazi) {
   const dugme = ogeOlustur("button");
   dugme.type = "button";
@@ -149,21 +122,7 @@ function eklemeDugmesiOlustur(eser) {
   return dugme;
 }
 
-// Parçaları birleştirip kartın tamamını döndürür.
-// dugmeOlustur: kartın altındaki düğmeyi hazırlayan fonksiyon
-function kartOlustur(eser, dugmeOlustur = eklemeDugmesiOlustur) {
-  const kart = ogeOlustur("article", "eser-karti");
-  kart.append(
-    gorselBaglantisiOlustur(eser, "paspartu"),
-    etiketOlustur(eser),
-    dugmeOlustur(eser)
-  );
-
-  return kart;
-}
-
-/* ---------- Sergi kartı ---------- */
-// Ana sayfada tablolar kırpılmaz, kendi oranlarında yan yana dizilir.
+// Tablolar kırpılmaz, kendi oranlarında yan yana dizilir.
 // CSS kartın genişliğini --oran değerinden hesaplar.
 function oraniAyarla(kart, oran) {
   // Çok uzun ya da çok geniş tablolar sırayı bozmasın diye oran sınırlanır
@@ -171,7 +130,8 @@ function oraniAyarla(kart, oran) {
   kart.style.setProperty("--oran", sinirli);
 }
 
-function sergiKartiOlustur(eser) {
+// dugmeOlustur: kartın altındaki düğmeyi hazırlayan fonksiyon
+function sergiKartiOlustur(eser, dugmeOlustur = eklemeDugmesiOlustur) {
   const kart = ogeOlustur("article", "sergi-karti");
   oraniAyarla(kart, eser.oran);
 
@@ -185,11 +145,9 @@ function sergiKartiOlustur(eser) {
   yazilar.append(baslik, kunye);
 
   const alt = ogeOlustur("div", "sergi-etiketi");
-  alt.append(yazilar, eklemeDugmesiOlustur(eser));
+  alt.append(yazilar, dugmeOlustur(eser));
 
   kart.append(gorselBaglantisiOlustur(eser, "sergi-gorseli"), alt);
-  // Görsele ya da ada tıklanınca tablo penceresi açılır (js/pencere.js)
-  kart.querySelectorAll("a").forEach((baglanti) => pencereyeBagla(baglanti, eser, kart));
 
   return kart;
 }

@@ -10,6 +10,7 @@
   <script src="js/ortak.js" defer></script>
   <script src="js/ceviri.js" defer></script>
   <script src="js/api.js" defer></script>
+  <script src="js/yedek.js" defer></script>
   <script src="js/kart.js" defer></script>
   <script src="js/detay.js" defer></script>
 </head>
@@ -90,12 +91,34 @@
     <section id="ayni-yillar" aria-labelledby="ayni-yillar-basligi" hidden>
       <h2 id="ayni-yillar-basligi">Aynı yıllarda</h2>
       <!-- Tablo kartları JavaScript ile eklenecek -->
-      <div id="ayni-yillar-listesi" class="eser-izgarasi"></div>
+      <div id="ayni-yillar-listesi" class="sergi"></div>
     </section>
   </main>
 
   <footer class="alt-bolum">
-    <p>Tablo bilgileri <a href="https://openaccess-api.clevelandart.org/">Cleveland Museum of Art API</a>'sinden alınmıştır; bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.</p>
+    <div>
+      <a class="logo" href="index.html">
+        <img src="img/logo.svg" alt="Galeri Atlas logosu" width="48" height="48">
+        <span>Galeri Atlas</span>
+      </a>
+      <p>Beş yüzyılın yağlı boya tablolarını gerçek boyutlarıyla gezebileceğin sanal bir galeri.</p>
+    </div>
+    <nav aria-label="Sayfalar">
+      <h2>Sayfalar</h2>
+      <ul>
+        <li><a href="index.html">Galeri</a></li>
+        <li><a href="koleksiyon.html">Duvarım</a></li>
+        <li><a href="ziyaret.html">Ziyaret Planla</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>Kaynaklar</h2>
+      <ul>
+        <li><a href="https://openaccess-api.clevelandart.org/">Cleveland Museum of Art API</a></li>
+        <li><a href="https://github.com/harun-akcay/galeri-atlas">GitHub deposu</a></li>
+      </ul>
+      <p>CEN303 final projesi, müzeyle bağlantılı değildir.</p>
+    </div>
   </footer>
 </body>
 </html>

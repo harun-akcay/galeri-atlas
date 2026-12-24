@@ -4,7 +4,6 @@
 
 const koleksiyonBolumu = document.getElementById("koleksiyon");
 const koleksiyonBasligi = document.getElementById("koleksiyon-basligi");
-const filtreKutusu = document.getElementById("koleksiyon-filtreleri");
 const sanatciFiltresi = document.getElementById("sanatci-filtresi");
 const durumMesaji = document.getElementById("durum-mesaji");
 const bosDuvar = document.getElementById("bos-duvar");
@@ -40,13 +39,6 @@ function indirmeDugmesiOlustur(eser) {
   return dugme;
 }
 
-function listeKartiOlustur(eser) {
-  const kart = kartOlustur(eser, indirmeDugmesiOlustur);
-  kart.querySelectorAll("a").forEach((baglanti) => pencereyeBagla(baglanti, eser, kart));
-
-  return kart;
-}
-
 function listeyiGoster() {
   const koleksiyon = koleksiyonuOku();
   sanatcilariListele(koleksiyon);
@@ -59,7 +51,7 @@ function listeyiGoster() {
   bosDuvar.hidden = koleksiyon.length > 0;
   koleksiyonBolumu.hidden = koleksiyon.length === 0;
   durumMesaji.textContent = `${eserler.length} tablo`;
-  eserIzgarasi.replaceChildren(...eserler.map(listeKartiOlustur));
+  eserIzgarasi.replaceChildren(...eserler.map((eser) => pencereliKartOlustur(eser, indirmeDugmesiOlustur)));
 }
 
 function koleksiyonuGoster() {

@@ -89,7 +89,7 @@ function eseriGoster(eser) {
 async function ayniYillariGoster(eser) {
   try {
     const eserler = await ayniYillariGetir(eser);
-    ayniYillarListesi.replaceChildren(...eserler.map((benzer) => kartOlustur(benzer)));
+    ayniYillarListesi.replaceChildren(...eserler.map((benzer) => sergiKartiOlustur(benzer)));
     ayniYillarBolumu.hidden = eserler.length === 0;
   } catch (hata) {
     console.error(hata);
@@ -116,8 +116,13 @@ async function eseriYukle() {
   } catch (hata) {
     console.error(hata);
 
+    // Müzenin sunucusu kapalıysa kayıtlı 45 tablodan biri yine açılabilir
+    const kayitli = yedekTablo(Number(eserKimligi));
+
     if (hata.durumKodu === 404) {
       bulunamadiGoster();
+    } else if (kayitli) {
+      eseriGoster(kayitli);
     } else {
       durumGoster("Tablo açılamadı", "İnternet bağlantını kontrol edip tekrar dene.", { tekrarDene: true, galeriBaglantisi: true });
     }

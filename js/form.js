@@ -111,28 +111,24 @@ function donemleriListele() {
   });
 }
 
-// Biletin görseli dönemin ilk tablosudur. Bilgisi js/yedek.js'te kayıtlı,
-// bu yüzden müzenin API'sine istek atılmaz.
+// Biletin görseli dönemin ilk tablosudur, seçim yapılana kadar 19. yüzyılınki
+// durur. Bilgisi js/yedek.js'te kayıtlı, müzenin API'sine istek atılmaz.
 function biletGorseliniAyarla(donem) {
-  const tablo = donem && YEDEK_TABLOLAR.find((kayit) => kayit.id === donem.tablolar[0]);
+  const gosterilen = donem || DONEMLER.find((aday) => aday.deger === "19");
+  const tablo = YEDEK_TABLOLAR.find((kayit) => kayit.id === gosterilen.tablolar[0]);
 
-  // Aynı tablo zaten duruyorsa ya da hâlâ seçim yoksa değişecek bir şey yok
-  if (biletGorseli.dataset.id === String(tablo?.id ?? "")) {
+  // Aynı tablo zaten duruyorsa değişecek bir şey yok
+  if (biletGorseli.dataset.id === String(tablo.id)) {
     return;
   }
 
   // Yeni görsel gelene kadar önceki dönemin tablosu görünmesin
   biletGorseli.hidden = true;
-  biletGorseli.dataset.id = tablo?.id ?? "";
-  biletResimYazisi.textContent = tablo ? "Tablo yükleniyor…" : "Dönemi seç, ilk tablosu buraya gelsin.";
+  biletGorseli.dataset.id = tablo.id;
+  biletResimYazisi.textContent = "Tablo yükleniyor…";
   biletResimYazisi.hidden = false;
-
-  if (tablo) {
-    biletGorseli.src = tablo.gorsel;
-    biletGorseli.alt = `${tablo.ad}, ${tablo.sanatci}`;
-  } else {
-    biletGorseli.removeAttribute("src");
-  }
+  biletGorseli.src = tablo.gorsel;
+  biletGorseli.alt = `${tablo.ad}, ${tablo.sanatci}`;
 }
 
 biletGorseli.addEventListener("load", () => {

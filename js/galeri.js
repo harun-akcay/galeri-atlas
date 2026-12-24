@@ -135,7 +135,7 @@ function eserleriGoster() {
     ? [...yuklenenEserler].sort(siralama.karsilastir)
     : yuklenenEserler;
 
-  eserIzgarasi.replaceChildren(...eserler.map(sergiKartiOlustur));
+  eserIzgarasi.replaceChildren(...eserler.map((eser) => pencereliKartOlustur(eser)));
   listeninSonunuGuncelle();
 }
 
@@ -308,7 +308,7 @@ async function dahaFazlaYukle() {
       eserleriGoster();
     } else {
       // Ekrandaki tablolar yerinde kalır, yalnızca yeniler eklenir
-      eserIzgarasi.append(...yeniler.map(sergiKartiOlustur));
+      eserIzgarasi.append(...yeniler.map((eser) => pencereliKartOlustur(eser)));
       listeninSonunuGuncelle();
     }
   } catch (hata) {
