@@ -58,6 +58,8 @@
 
   /* Yan boşluk: geniş ekranda içeriği ortalar, arka plan kenardan kenara kalır */
   --yan-bosluk: max(var(--bosluk-m), calc((100% - var(--sayfa-genisligi)) / 2 + var(--bosluk-m)));
+  /* Üst bölüm ve kenardan kenara uzanan duvar aynı hizadan başlar */
+  --kenar: clamp(var(--bosluk-m), 5vw, 6rem);
 }
 
 /* Koyu tema: JavaScript body'ye "koyu" sınıfını ekleyince yalnızca renkler değişir */
@@ -208,7 +210,7 @@ label {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bosluk-s) var(--bosluk-xs);
-  padding: var(--bosluk-s) var(--yan-bosluk);
+  padding: var(--bosluk-s) var(--kenar);
   border-bottom: 1px solid var(--cizgi);
 }
 
@@ -260,10 +262,10 @@ label {
 .ana-menu {
   display: none;
   /* Kenardan kenara uzansın: başlığın yan boşluklarını da kaplar */
-  flex-basis: calc(100% + 2 * var(--bosluk-m));
+  flex-basis: calc(100% + 2 * var(--kenar));
   order: 2;
-  margin: 0 calc(-1 * var(--bosluk-m)) calc(-1 * var(--bosluk-s));
-  padding: var(--bosluk-xs) var(--bosluk-m) var(--bosluk-s);
+  margin: 0 calc(-1 * var(--kenar)) calc(-1 * var(--bosluk-s));
+  padding: var(--bosluk-xs) var(--kenar) var(--bosluk-s);
   background-color: var(--duvar);
 }
 
@@ -332,8 +334,8 @@ label {
   --parke-boyu: calc(var(--duvar-boyu) * 0.15);
   /* Parkenin üstünde kalan yere 3 metrelik duvar sığar */
   --m: calc((var(--duvar-boyu) - var(--parke-boyu) - 1.5rem) / 3);
-  /* Karşılama yazısının genişliği */
-  --karsilama: min(33rem, 90vw);
+  /* Karşılama yazısının genişliği; geniş ekranda başlık iki satıra sığar */
+  --karsilama: min(clamp(33rem, 32vw, 39rem), 90vw);
   position: relative;
   height: var(--duvar-boyu);
   /* Duvar kenardan kenara uzanır, bölümlerin genel iç boşluğu burada yok */
@@ -378,7 +380,7 @@ label {
   justify-content: center;
   width: var(--karsilama);
   margin-right: calc(var(--karsilama) * -1);
-  padding: var(--bosluk-m) var(--bosluk-m) var(--parke-boyu) max(4vw, 1.5rem);
+  padding: var(--bosluk-m) 0 var(--parke-boyu) var(--kenar);
   color: var(--duvar-uzeri);
   /* Altında kalan tabloya tıklanabilsin, yalnızca düğmeler tıklamayı alır */
   pointer-events: none;
@@ -1741,7 +1743,6 @@ main > .eser-detay:first-child {
 /* ---------- 12. Medya sorguları ---------- */
 /* Stiller önce telefon için yazıldı; bu sorgular geniş ekranlarda düzeni değiştirir. */
 
-/* Tablet: 600px ve üstü */
 /* Telefonda karşılama yazısı yukarıda durur, ilk tablo altından görünür */
 @media (max-width: 599px) {
   .karsilama {
@@ -1773,6 +1774,23 @@ main > .eser-detay:first-child {
     translate: 0 5rem;
   }
 
+  /* Yazı dar olunca dönemin ilk tablosu da ekrana girer */
+  .donem + .donem {
+    padding-left: 1rem;
+  }
+
+  .donem-yazisi {
+    width: 46vw;
+  }
+
+  .donem-yazisi h2 {
+    font-size: 2.1rem;
+  }
+
+  .donem-yazisi p {
+    font-size: 0.9375rem;
+  }
+
   /* Son yazı ekranı doldurur, ziyaretçilere yer kalmaz */
   .duvar-sonu {
     width: calc(100vw - 3rem);
@@ -1795,6 +1813,7 @@ main > .eser-detay:first-child {
   }
 }
 
+/* Tablet: 600px ve üstü */
 @media (min-width: 600px) {
   /* Tablo penceresi: solda görsel, sağda bilgiler */
   .pencere[open] {
@@ -1818,6 +1837,11 @@ main > .eser-detay:first-child {
     /* Uzun bilgiler kendi içinde kayar, tablo yerinde kalır */
     overflow-y: auto;
     padding: 6rem var(--bosluk-l) var(--bosluk-l);
+  }
+
+  .zaman-cizgisi {
+    right: var(--kenar);
+    left: var(--kenar);
   }
 
   /* Zaman çizgisinde beş dönemin yılı da sığar */
