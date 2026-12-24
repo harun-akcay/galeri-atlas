@@ -546,7 +546,8 @@ label {
 }
 
 .tablo img,
-.tablo .gorsel-yok {
+.tablo .gorsel-yok,
+.tablo-yeri {
   width: calc(var(--m) * var(--en));
   height: calc(var(--m) * var(--boy));
   background-color: rgba(0, 0, 0, 0.25);
@@ -954,6 +955,7 @@ label {
 
 /* Hata ve boş sonuç yazısı çerçeveli kutuda ortalanır */
 .durum-kutusu {
+  margin-bottom: var(--bosluk-m);
   display: flex;
   flex-direction: column;
   align-items: center;

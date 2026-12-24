@@ -107,8 +107,7 @@ async function ayniYillariGoster(tablo) {
   } catch (hata) {
     console.error(hata);
     // Müzenin sunucusu yanıt vermediyse kayıtlı 45 tablodan seçilir
-    komsular = ayniYillariSec(YEDEK_TABLOLAR, tablo)
-      .map((kayit) => ({ ...kayit, yil: yiliCevir(kayit.yil) }));
+    komsular = ayniYillariSec(yedekleriGetir(), tablo);
   }
 
   // Yanıt beklenirken başka tabloya geçildiyse bu liste artık eski

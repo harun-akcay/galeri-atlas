@@ -155,8 +155,12 @@ async function eserGetir(id) {
   return eseriSadelestir(sonuc.data);
 }
 
-// API'den gelmeyen tablonun yerine js/yedek.js'teki kayıtlı bilgisi kullanılır
+/* ---------- Kayıtlı tablolar ---------- */
+// Müzenin sunucusu yanıt vermezse js/yedek.js'teki 45 tablo kullanılır
+function yedekleriGetir() {
+  return YEDEK_TABLOLAR.map((kayit) => ({ ...kayit, yil: yiliCevir(kayit.yil) }));
+}
+
 function yedekTablo(kimlik) {
-  const kayit = YEDEK_TABLOLAR.find((tablo) => tablo.id === kimlik);
-  return kayit && { ...kayit, yil: yiliCevir(kayit.yil) };
+  return yedekleriGetir().find((tablo) => tablo.id === kimlik);
 }

@@ -8,8 +8,8 @@ const yillar = document.getElementById("yillar");
 const yuruDugmesi = document.getElementById("yuru");
 const oynatDugmesi = document.getElementById("oynat");
 
-// Tabloların gelmesi en çok bu kadar beklenir (milisaniye)
-const DUVAR_BEKLEMESI = 6000;
+// Bir tablo bu sürede gelmezse kayıtlı bilgisiyle asılır (milisaniye)
+const TABLO_BEKLEMESI = 3000;
 
 // Her dönemin sonunda duran ziyaretçiler, img klasöründeki siluetlerin adları
 const ZIYARETCILER = [
@@ -20,34 +20,14 @@ const ZIYARETCILER = [
   ["kadin", "cocuk"],
 ];
 
-/* ---------- Tabloları getirme ---------- */
-function bekle(sure) {
-  return new Promise((tamam) => setTimeout(tamam, sure));
-}
-
-// Duvardaki her tablo için ayrı bir istek atar, istekler aynı anda gider.
-// Süre dolunca o ana kadar gelenleri döndürür: kimlik → tablo
-async function duvarTablolariniGetir() {
-  const gelenler = new Map();
-  const kimlikler = DONEMLER.flatMap((donem) => donem.tablolar);
-
-  const istekler = kimlikler.map(async (kimlik) => {
-    gelenler.set(kimlik, await eserGetir(kimlik));
-  });
-
-  // allSettled: bir istek hata verse de diğerleri beklenir
-  await Promise.race([Promise.allSettled(istekler), bekle(DUVAR_BEKLEMESI)]);
-  return gelenler;
-}
-
 /* ---------- Duvarı çizme ---------- */
-function tabloOlustur(tablo, cerceve) {
-  const baglanti = ogeOlustur("a", "tablo " + cerceve);
-  baglanti.href = detayAdresiOlustur(tablo);
-  // CSS bu ölçüleri 1 metrenin ekrandaki karşılığıyla çarpar
-  baglanti.style.setProperty("--en", tablo.en / 100);
-  baglanti.style.setProperty("--boy", tablo.boy / 100);
+// CSS bu ölçüleri 1 metrenin ekrandaki karşılığıyla çarpar
+function olcuyuAyarla(oge, tablo) {
+  oge.style.setProperty("--en", tablo.en / 100);
+  oge.style.setProperty("--boy", tablo.boy / 100);
+}
 
+function tabloEtiketiOlustur(tablo) {
   const etiket = ogeOlustur("span", "tablo-etiketi");
   etiket.append(
     ogeOlustur("b", "", tablo.sanatci),
@@ -56,7 +36,25 @@ function tabloOlustur(tablo, cerceve) {
     ogeOlustur("span", "yil", tablo.yil)
   );
 
-  baglanti.append(gorselOlustur(tablo), etiket);
+  return etiket;
+}
+
+// Tablo gelene kadar yerinde duran boş çerçeve. Ölçüsü ve etiketi kayıtlı
+// bilgiden gelir, tablo asılınca duvar kaymaz.
+function bosCerceveOlustur(tablo, cerceve) {
+  const kutu = ogeOlustur("div", "tablo " + cerceve);
+  kutu.dataset.id = tablo.id;
+  olcuyuAyarla(kutu, tablo);
+  kutu.append(ogeOlustur("span", "tablo-yeri"), tabloEtiketiOlustur(tablo));
+
+  return kutu;
+}
+
+function tabloOlustur(tablo, cerceve) {
+  const baglanti = ogeOlustur("a", "tablo " + cerceve);
+  baglanti.href = detayAdresiOlustur(tablo);
+  olcuyuAyarla(baglanti, tablo);
+  baglanti.append(gorselOlustur(tablo), tabloEtiketiOlustur(tablo));
   pencereyeBagla(baglanti, tablo, baglanti);
   return baglanti;
 }
@@ -88,15 +86,16 @@ function ziyaretciOlustur(kim) {
   return siluet;
 }
 
-function donemOlustur(donem, tablolar, sira) {
+function donemOlustur(donem, sira) {
   const bolum = ogeOlustur("section", "donem");
   bolum.setAttribute("aria-label", donem.ad);
   bolum.style.setProperty("--renk", donem.duvarRengi);
   bolum.style.setProperty("--yazi", donem.yaziRengi);
 
+  const tablolar = donem.tablolar.map(yedekTablo);
   const sutunlar = sutunlaraAyir(tablolar).map((grup) => {
     const sutun = ogeOlustur("div", "sutun");
-    sutun.append(...grup.map((tablo) => tabloOlustur(tablo, donem.cerceve)));
+    sutun.append(...grup.map((tablo) => bosCerceveOlustur(tablo, donem.cerceve)));
     return sutun;
   });
 
@@ -107,6 +106,30 @@ function donemOlustur(donem, tablolar, sira) {
 
   bolum.append(...sutunlar, ...ZIYARETCILER[sira].map(ziyaretciOlustur));
   return bolum;
+}
+
+/* ---------- Tabloları asma ---------- */
+function bekle(sure) {
+  return new Promise((tamam) => setTimeout(tamam, sure));
+}
+
+// Tabloyu müzeden ister; süre dolarsa ya da istek hata verirse null döner
+async function muzedenGetir(kimlik) {
+  try {
+    return await Promise.race([eserGetir(kimlik), bekle(TABLO_BEKLEMESI)]) || null;
+  } catch (hata) {
+    console.warn("Tablo müzeden alınamadı:", kimlik);
+    return null;
+  }
+}
+
+// Boş çerçevenin yerine tabloyu asar. Müzeden geldiyse true döner.
+async function tabloyuAs(kimlik, cerceve) {
+  const gelen = await muzedenGetir(kimlik);
+  const yer = serit.querySelector(`.tablo[data-id="${kimlik}"]`);
+  yer.replaceWith(tabloOlustur(gelen || yedekTablo(kimlik), cerceve));
+
+  return gelen !== null;
 }
 
 /* ---------- Zaman çizgisi ---------- */
@@ -349,25 +372,21 @@ function yurumeyiHazirla() {
   window.addEventListener("resize", ziyaretcileriKaydir);
 }
 
+// Duvar boş çerçevelerle hemen kurulur, tablolar geldikçe yerlerine asılır
 async function duvariKur() {
-  duvarDurumu.textContent = "Duvar hazırlanıyor…";
-  const gelenler = await duvarTablolariniGetir();
-
-  const bolumler = DONEMLER.map((donem, sira) => {
-    const tablolar = donem.tablolar
-      .map((kimlik) => gelenler.get(kimlik) || yedekTablo(kimlik))
-      .filter(Boolean);
-
-    return donemOlustur(donem, tablolar, sira);
-  });
-
+  const bolumler = DONEMLER.map(donemOlustur);
   bolumler.at(-1).append(duvarSonuOlustur());
   serit.append(...bolumler);
   yurumeyiHazirla();
 
-  duvarDurumu.textContent = gelenler.size > 0
-    ? ""
-    : "Müzenin sunucusu şu an yanıt vermiyor, duvar kayıtlı bilgilerle asıldı.";
+  // Her tablo için ayrı bir istek gider, hepsi aynı anda
+  const asilanlar = await Promise.all(DONEMLER.flatMap((donem) => {
+    return donem.tablolar.map((kimlik) => tabloyuAs(kimlik, donem.cerceve));
+  }));
+
+  if (!asilanlar.includes(true)) {
+    duvarDurumu.textContent = "Müzenin sunucusu şu an yanıt vermiyor, duvar kayıtlı bilgilerle asıldı.";
+  }
 }
 
 duvariKur();

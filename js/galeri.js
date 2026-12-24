@@ -32,6 +32,9 @@ let toplamEser = 0;
 let istenenEser = 0;
 let listeBitti = false;
 
+// Müze yanıt vermediği için sitede kayıtlı tablolar mı listeleniyor?
+let kayitlilarGoruntuleniyor = false;
+
 // Yeni eserler gelirken düğmeye tekrar basılırsa ikinci istek atılmaz
 let dahaFazlaBekliyor = false;
 
@@ -110,7 +113,9 @@ function listeninSonunuGuncelle() {
   dahaFazlaDugmesi.hidden = listeBitti || otomatikMi();
   rastgeleDugmesi.disabled = toplamEser === 0;
 
-  if (yuklenenEserler.length === 0) {
+  if (kayitlilarGoruntuleniyor) {
+    hataYazisiGoster();
+  } else if (yuklenenEserler.length === 0) {
     durumGoster("Bu aramaya uygun tablo bulunamadı.", { kutulu: true });
   } else {
     durumGoster(sonucYazisi());
@@ -134,12 +139,52 @@ function eserleriGoster() {
   listeninSonunuGuncelle();
 }
 
-function hataGoster() {
-  eserIzgarasi.replaceChildren();
-  durumGoster("Tablolar alınamadı. İnternet bağlantını kontrol edip tekrar dene.", {
+function hataYazisiGoster() {
+  const kayitli = yuklenenEserler.length > 0
+    ? ` Şimdilik sitede kayıtlı ${yuklenenEserler.length} tablo gösteriliyor.`
+    : "";
+
+  durumGoster("Tablolar alınamadı. İnternet bağlantını kontrol edip tekrar dene." + kayitli, {
     kutulu: true,
     tekrarDene: true
   });
+}
+
+/* ---------- Müze yanıt vermezse ---------- */
+// "Édouard" ile "edouard" aynı sayılsın diye harflerin işaretlerini kaldırır
+function sadeYazi(yazi) {
+  return yazi.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+// Kayıtlı 45 tablodan aramaya ve döneme uyanlar. Konu yalnızca API'de
+// aranabildiği için konu seçiliyken boş döner.
+function kayitlilardanSec() {
+  if (konuFiltresi.value) {
+    return [];
+  }
+
+  const kelimeler = sadeYazi(aramaMetni).split(/\s+/);
+  const { ilkYil = -Infinity, sonYil = Infinity } = seciliDonem() || {};
+
+  return yedekleriGetir().filter((tablo) => {
+    const yazi = sadeYazi(tablo.ad + " " + tablo.sanatci);
+    const yil = tablo.baslangicYili;
+
+    return kelimeler.every((kelime) => yazi.includes(kelime)) && yil >= ilkYil && yil <= sonYil;
+  });
+}
+
+// Hata yazısı ve "Tekrar dene" düğmesi kalır, altında kayıtlı tablolar listelenir
+function hataGoster() {
+  kayitlilarGoruntuleniyor = true;
+  yuklenenEserler = kayitlilardanSec();
+  toplamEser = yuklenenEserler.length;
+  listeBitti = true;
+  eserleriGoster();
+}
+
+function seciliDonem() {
+  return DONEMLER.find((donem) => donem.deger === donemFiltresi.value);
 }
 
 // Arama kutusuyla filtrelerin şu anki haline uyan tabloları ister
@@ -147,7 +192,7 @@ function eserleriIste(atla, adet) {
   return eserleriGetir({
     arama: aramaMetni,
     konu: konuFiltresi.value,
-    donem: DONEMLER.find((donem) => donem.deger === donemFiltresi.value),
+    donem: seciliDonem(),
     atla: atla,
     adet: adet
   });
@@ -212,6 +257,7 @@ async function galeriyiYukle() {
   yuklenenEserler = [];
   istenenEser = SAYFA_BOYUTU;
   dahaFazlaBekliyor = false;
+  kayitlilarGoruntuleniyor = false;
   aramayiKaydet();
   yukleniyorGoster();
 
@@ -287,18 +333,28 @@ const sonGozlemcisi = new IntersectionObserver((girisler) => {
 }, { rootMargin: "600px" });
 
 /* ---------- Rastgele tablo ---------- */
-// Seçili arama ve filtrelere uyan tablolardan birini açar
+// Seçili arama ve filtrelere uyan tablolardan birini seçer
+async function rastgeleSec() {
+  const sira = Math.floor(Math.random() * toplamEser);
+
+  if (kayitlilarGoruntuleniyor) {
+    return yuklenenEserler[sira];
+  }
+
+  const sonuc = await eserleriIste(sira, 1);
+  return sonuc.eserler[0];
+}
+
 async function rastgeleTabloAc() {
   rastgeleDugmesi.disabled = true;
   rastgeleDugmesi.textContent = "Seçiliyor…";
 
   try {
-    const sira = Math.floor(Math.random() * toplamEser);
-    const sonuc = await eserleriIste(sira, 1);
+    const tablo = await rastgeleSec();
     rastgeleDugmesi.textContent = "Bana bir tablo seç";
     // Kapalı düğme odak alamaz, pencere kapanınca odak buraya dönecek
     rastgeleDugmesi.disabled = false;
-    pencereyiAc(sonuc.eserler[0], rastgeleDugmesi);
+    pencereyiAc(tablo, rastgeleDugmesi);
   } catch (hata) {
     console.error(hata);
     rastgeleDugmesi.textContent = "Seçilemedi, tekrar dene";
