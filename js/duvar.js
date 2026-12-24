@@ -14,6 +14,15 @@ const DUVAR_BEKLEMESI = 6000;
 // Bundan kısa iki komşu tablo üst üste asılır (santimetre)
 const KISA_TABLO = 78;
 
+// Her dönemin sonunda duran ziyaretçiler, img klasöründeki siluetlerin adları
+const ZIYARETCILER = [
+  ["kadin"],
+  ["adam", "cocuk"],
+  ["kadin"],
+  ["adam"],
+  ["kadin", "cocuk"],
+];
+
 /* ---------- Tabloları getirme ---------- */
 function bekle(sure) {
   return new Promise((tamam) => setTimeout(tamam, sure));
@@ -103,7 +112,16 @@ function duvarSonuOlustur() {
   return kutu;
 }
 
-function donemOlustur(donem, tablolar) {
+function ziyaretciOlustur(kim) {
+  const siluet = ogeOlustur("img", "ziyaretci " + kim);
+  // Süs olduğu için alt boş, ekran okuyucu atlar
+  siluet.alt = "";
+  siluet.src = "img/" + kim + ".svg";
+
+  return siluet;
+}
+
+function donemOlustur(donem, tablolar, sira) {
   const bolum = ogeOlustur("section", "donem");
   bolum.setAttribute("aria-label", donem.ad);
   bolum.style.setProperty("--renk", donem.duvarRengi);
@@ -120,7 +138,7 @@ function donemOlustur(donem, tablolar) {
     bolum.append(donemYazisiOlustur(donem));
   }
 
-  bolum.append(...sutunlar);
+  bolum.append(...sutunlar, ...ZIYARETCILER[sira].map(ziyaretciOlustur));
   return bolum;
 }
 
@@ -167,6 +185,21 @@ function cizgiyiGuncelle() {
       dugme.setAttribute("aria-current", "true");
     } else {
       dugme.removeAttribute("aria-current");
+    }
+  });
+}
+
+/* ---------- Ziyaretçiler ---------- */
+// Öndeki ziyaretçiler duvardan biraz hızlı kayar, böylece derinlik hissedilir
+function ziyaretcileriKaydir() {
+  const ekranOrtasi = serit.scrollLeft + serit.clientWidth / 2;
+
+  serit.querySelectorAll(".donem").forEach((bolum) => {
+    const uzaklik = bolum.offsetLeft + bolum.offsetWidth - ekranOrtasi;
+
+    // Ekrandan uzaktakileri kaydırmaya gerek yok
+    if (Math.abs(uzaklik) < serit.clientWidth * 1.5) {
+      bolum.style.setProperty("--kayma", uzaklik * 0.16 + "px");
     }
   });
 }
@@ -326,6 +359,7 @@ function yurumeyiHazirla() {
   zamanCizgisi.hidden = false;
   yuruDugmesi.disabled = false;
   cizgiyiGuncelle();
+  ziyaretcileriKaydir();
 
   yuruDugmesi.addEventListener("click", yurumeyiDegistir);
   oynatDugmesi.addEventListener("click", yurumeyiDegistir);
@@ -333,6 +367,7 @@ function yurumeyiHazirla() {
   document.getElementById("geri").addEventListener("click", () => adimAt(-0.7));
 
   serit.addEventListener("scroll", cizgiyiGuncelle, { passive: true });
+  serit.addEventListener("scroll", ziyaretcileriKaydir, { passive: true });
   serit.addEventListener("wheel", yurumeyiDurdur, { passive: true });
   serit.addEventListener("pointerdown", tut);
   document.addEventListener("pointermove", cek);
@@ -342,18 +377,19 @@ function yurumeyiHazirla() {
   serit.addEventListener("dragstart", (olay) => olay.preventDefault());
   document.addEventListener("keydown", okTusunaBas);
   window.addEventListener("resize", cizgiyiGuncelle);
+  window.addEventListener("resize", ziyaretcileriKaydir);
 }
 
 async function duvariKur() {
   duvarDurumu.textContent = "Duvar hazırlanıyor…";
   const gelenler = await duvarTablolariniGetir();
 
-  const bolumler = DONEMLER.map((donem) => {
+  const bolumler = DONEMLER.map((donem, sira) => {
     const tablolar = donem.tablolar
       .map((kimlik) => gelenler.get(kimlik) || yedekTablo(kimlik))
       .filter(Boolean);
 
-    return donemOlustur(donem, tablolar);
+    return donemOlustur(donem, tablolar, sira);
   });
 
   bolumler.at(-1).append(duvarSonuOlustur());
