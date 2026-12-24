@@ -54,9 +54,31 @@
           <p>Soldan sağa yürü. Tablolar yapıldıkları sırayla ve gerçek boyutlarıyla asılı.</p>
           <p>İlk duvar 15. ve 16. yüzyıl: Bouts, del Sarto, Lotto, Cranach, El Greco.</p>
           <p id="duvar-durumu" role="status"></p>
-          <a href="#galeri" class="dugme acik">Bütün tablolar</a>
+          <div class="karsilama-dugmeleri">
+            <button type="button" id="yuru" class="acik dolu" disabled>Yürümeye başla</button>
+            <a href="#galeri" class="dugme acik">Bütün tablolar</a>
+          </div>
         </div>
         <!-- Beş dönem ve 45 tablo JavaScript ile eklenecek -->
+      </div>
+
+      <!-- Duvar kurulunca görünür -->
+      <div id="zaman-cizgisi" class="zaman-cizgisi" hidden>
+        <button type="button" id="geri" aria-label="Geri yürü">
+          <svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div id="yillar" class="yillar" role="group" aria-label="Döneme git">
+          <!-- Dönem düğmeleri JavaScript ile eklenecek -->
+        </div>
+        <button type="button" id="oynat" aria-label="Kendi kendine yürü" aria-pressed="false">
+          <svg class="simge" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="oynat-ucgeni" d="M8 5l11 7-11 7z"/>
+            <path class="oynat-cizgileri" d="M8 5v14M16 5v14"/>
+          </svg>
+        </button>
+        <button type="button" id="ileri" aria-label="İleri yürü">
+          <svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
     </section>
 

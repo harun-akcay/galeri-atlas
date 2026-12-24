@@ -3,6 +3,10 @@
 
 const serit = document.getElementById("serit");
 const duvarDurumu = document.getElementById("duvar-durumu");
+const zamanCizgisi = document.getElementById("zaman-cizgisi");
+const yillar = document.getElementById("yillar");
+const yuruDugmesi = document.getElementById("yuru");
+const oynatDugmesi = document.getElementById("oynat");
 
 // Tabloların gelmesi en çok bu kadar beklenir (milisaniye)
 const DUVAR_BEKLEMESI = 6000;
@@ -120,6 +124,226 @@ function donemOlustur(donem, tablolar) {
   return bolum;
 }
 
+/* ---------- Zaman çizgisi ---------- */
+function kaydir(konum) {
+  const azHareket = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  serit.scrollTo({ left: konum, behavior: azHareket ? "auto" : "smooth" });
+}
+
+// Ekran genişliğinin bir oranı kadar ileri (artı) ya da geri (eksi) yürür
+function adimAt(oran) {
+  yurumeyiDurdur();
+  kaydir(serit.scrollLeft + serit.clientWidth * oran);
+}
+
+function donemDugmesiOlustur(donem, sira) {
+  const dugme = ogeOlustur("button");
+  dugme.type = "button";
+  dugme.setAttribute("aria-label", donem.kisa + ", " + donem.ad + " duvarına git");
+  dugme.style.setProperty("--renk", donem.duvarRengi);
+  dugme.append(ogeOlustur("span", "", donem.kisa));
+
+  dugme.addEventListener("click", () => {
+    yurumeyiDurdur();
+    // İlk dönem karşılama yazısıyla birlikte en baştan başlar
+    kaydir(sira === 0 ? 0 : serit.querySelectorAll(".donem")[sira].offsetLeft);
+  });
+
+  return dugme;
+}
+
+// Kaydırdıkça ilerleme çizgisini uzatır, bulunulan dönemin düğmesini işaretler
+function cizgiyiGuncelle() {
+  const yol = serit.scrollWidth - serit.clientWidth;
+  yillar.style.setProperty("--ilerleme", yol > 0 ? serit.scrollLeft / yol : 0);
+
+  const bakilanYer = serit.scrollLeft + serit.clientWidth * 0.45;
+  const gecilenler = [...serit.querySelectorAll(".donem")]
+    .filter((bolum) => bolum.offsetLeft <= bakilanYer);
+  const simdiki = Math.max(gecilenler.length - 1, 0);
+
+  yillar.querySelectorAll("button").forEach((dugme, sira) => {
+    if (sira === simdiki) {
+      dugme.setAttribute("aria-current", "true");
+    } else {
+      dugme.removeAttribute("aria-current");
+    }
+  });
+}
+
+/* ---------- Kendi kendine yürüme ---------- */
+// requestAnimationFrame'in verdiği numara; 0 ise duruyor
+let yurume = 0;
+
+function yurumeDugmeleriniGuncelle() {
+  yuruDugmesi.textContent = yurume ? "Dur" : "Yürümeye başla";
+  oynatDugmesi.setAttribute("aria-pressed", String(yurume !== 0));
+}
+
+function yurumeyiDurdur() {
+  cancelAnimationFrame(yurume);
+  yurume = 0;
+  yurumeDugmeleriniGuncelle();
+}
+
+function yurumeyiBaslat() {
+  const son = serit.scrollWidth - serit.clientWidth;
+  // Duvarın sonundayken basılırsa baştan başlar
+  let konum = serit.scrollLeft >= son - 1 ? 0 : serit.scrollLeft;
+  let oncekiAn = performance.now();
+
+  function ilerle(an) {
+    // Sekme arka planda kalıp dönünce duvar birden atlamasın diye en çok 50 ms sayılır
+    const gecenSure = Math.min(Math.max(an - oncekiAn, 0), 50) / 1000;
+    oncekiAn = an;
+
+    // Hız duvarın yüksekliğine bağlı, her ekranda aynı tempo hissedilir
+    konum += serit.clientHeight * 0.26 * gecenSure;
+    serit.scrollLeft = konum;
+
+    if (konum >= serit.scrollWidth - serit.clientWidth) {
+      yurumeyiDurdur();
+    } else {
+      yurume = requestAnimationFrame(ilerle);
+    }
+  }
+
+  yurume = requestAnimationFrame(ilerle);
+  yurumeDugmeleriniGuncelle();
+}
+
+function yurumeyiDegistir() {
+  if (yurume) {
+    yurumeyiDurdur();
+  } else {
+    yurumeyiBaslat();
+  }
+}
+
+/* ---------- Fareyle tutup çekme ---------- */
+// Bu kadar pikselden az oynarsa çekme değil tıklama sayılır
+const CEKME_ESIGI = 6;
+
+// Bırakınca duvar en çok bu kadar piksel daha kayar
+const EN_UZUN_KAYMA = 700;
+
+// Fare basılıyken: { basX, basKonum, sonX, sonAn, hiz, cekildi }
+let tutus = null;
+
+function tut(olay) {
+  // "Yürümeye başla" düğmesi de şeridin içinde, kendi tıklamasını kendisi yönetir
+  if (olay.target.closest("button")) {
+    return;
+  }
+
+  yurumeyiDurdur();
+
+  // Dokunmatik ekranda tarayıcının kendi kaydırması çalışır
+  if (olay.pointerType === "mouse" && olay.button === 0) {
+    tutus = {
+      basX: olay.clientX,
+      basKonum: serit.scrollLeft,
+      sonX: olay.clientX,
+      sonAn: olay.timeStamp,
+      hiz: 0,
+      cekildi: false,
+    };
+  }
+}
+
+function cek(olay) {
+  if (!tutus) {
+    return;
+  }
+
+  // Fare pencerenin dışında bırakılmışsa tuş artık basılı değildir
+  if (olay.buttons === 0) {
+    birak(olay);
+    return;
+  }
+
+  const fark = olay.clientX - tutus.basX;
+
+  if (Math.abs(fark) > CEKME_ESIGI) {
+    tutus.cekildi = true;
+    serit.classList.add("cekiliyor");
+  }
+
+  if (tutus.cekildi) {
+    serit.scrollLeft = tutus.basKonum - fark;
+  }
+
+  tutus.hiz = olay.clientX - tutus.sonX;
+  tutus.sonX = olay.clientX;
+  tutus.sonAn = olay.timeStamp;
+}
+
+function birak(olay) {
+  if (!tutus) {
+    return;
+  }
+
+  // Fare hareket ederken bırakılınca duvar biraz daha kayar
+  const hareketliydi = olay.timeStamp - tutus.sonAn < 80;
+
+  if (tutus.cekildi && hareketliydi && Math.abs(tutus.hiz) > 3) {
+    const kayma = Math.min(Math.abs(tutus.hiz) * 14, EN_UZUN_KAYMA);
+    kaydir(serit.scrollLeft - Math.sign(tutus.hiz) * kayma);
+  }
+
+  serit.classList.remove("cekiliyor");
+  // click olayı bırakmadan hemen sonra gelir, cekildi bilgisi ona kadar kalmalı
+  setTimeout(() => {
+    tutus = null;
+  });
+}
+
+// Çekip bırakmak tabloya tıklamak sayılmaz
+function cekmeTiklamasiniEngelle(olay) {
+  if (tutus?.cekildi) {
+    olay.preventDefault();
+  }
+}
+
+/* ---------- Klavye ---------- */
+function okTusunaBas(olay) {
+  const yonler = { ArrowRight: 1, ArrowLeft: -1 };
+  const yon = yonler[olay.key];
+  const yaziyor = olay.target.closest("input, select, textarea");
+  // Alt + sol ok tarayıcıda "geri" demek, ona karışılmaz
+  const kisayol = olay.altKey || olay.ctrlKey || olay.metaKey || olay.shiftKey;
+  const duvarGorunuyor = serit.getBoundingClientRect().bottom > innerHeight * 0.4;
+
+  if (yon && !yaziyor && !kisayol && duvarGorunuyor) {
+    olay.preventDefault();
+    adimAt(yon * 0.45);
+  }
+}
+
+/* ---------- Başlangıç ---------- */
+function yurumeyiHazirla() {
+  yillar.append(...DONEMLER.map(donemDugmesiOlustur));
+  zamanCizgisi.hidden = false;
+  yuruDugmesi.disabled = false;
+  cizgiyiGuncelle();
+
+  yuruDugmesi.addEventListener("click", yurumeyiDegistir);
+  oynatDugmesi.addEventListener("click", yurumeyiDegistir);
+  document.getElementById("ileri").addEventListener("click", () => adimAt(0.7));
+  document.getElementById("geri").addEventListener("click", () => adimAt(-0.7));
+
+  serit.addEventListener("scroll", cizgiyiGuncelle, { passive: true });
+  serit.addEventListener("wheel", yurumeyiDurdur, { passive: true });
+  serit.addEventListener("pointerdown", tut);
+  document.addEventListener("pointermove", cek);
+  document.addEventListener("pointerup", birak);
+  serit.addEventListener("click", cekmeTiklamasiniEngelle);
+  // Tarayıcı bağlantıyı ya da resmi sürüklemeye başlamasın
+  serit.addEventListener("dragstart", (olay) => olay.preventDefault());
+  document.addEventListener("keydown", okTusunaBas);
+  window.addEventListener("resize", cizgiyiGuncelle);
+}
+
 async function duvariKur() {
   duvarDurumu.textContent = "Duvar hazırlanıyor…";
   const gelenler = await duvarTablolariniGetir();
@@ -134,6 +358,7 @@ async function duvariKur() {
 
   bolumler.at(-1).append(duvarSonuOlustur());
   serit.append(...bolumler);
+  yurumeyiHazirla();
 
   duvarDurumu.textContent = gelenler.size > 0
     ? ""

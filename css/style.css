@@ -31,6 +31,8 @@
   /* Beş yüzyıllık duvarın zemini ve dönemler arasındaki kolon */
   --parke: #99703F;
   --kolon: #DCD8CB;
+  --cizgi-zemini: rgba(15, 11, 8, 0.78);
+  --ilerleme-rengi: #E8BF6E;
 
   /* Form ve durum mesajları */
   --hata: #B3261E;
@@ -346,8 +348,19 @@ label {
   height: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.6) #2A1D12;
+  /* Kaydırma çubuğunun yerini alttaki zaman çizgisi tutar */
+  scrollbar-width: none;
+  cursor: grab;
+  /* Fareyle çekerken yazılar seçilmesin */
+  user-select: none;
+}
+
+.serit::-webkit-scrollbar {
+  display: none;
+}
+
+.serit.cekiliyor {
+  cursor: grabbing;
 }
 
 .serit:focus-visible {
@@ -372,7 +385,8 @@ label {
 
 .karsilama h1 {
   margin: 0 0 var(--bosluk-s);
-  font-size: clamp(3rem, 6.2vw, 5.4rem);
+  /* Alçak ekranda (svh) düğmeler parkeye taşmasın diye küçülür */
+  font-size: clamp(2.75rem, min(6.2vw, 10svh), 5.4rem);
 }
 
 .karsilama p {
@@ -383,11 +397,22 @@ label {
   display: none;
 }
 
-/* Duvarın üstündeki açık renkli, içi boş düğme */
-.dugme.acik {
+.karsilama-dugmeleri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-xs);
+}
+
+/* Duvarın üstündeki açık renkli düğmeler: biri dolu, biri içi boş */
+.acik {
   border-color: var(--duvar-uzeri);
   background-color: transparent;
   color: var(--duvar-uzeri);
+}
+
+.acik.dolu {
+  background-color: var(--duvar-uzeri);
+  color: var(--cerceve-ahsap);
 }
 
 /* Son dönemin duvarı iki temada da açık renk, düğme de temaya göre değişmez */
@@ -536,6 +561,111 @@ label {
   font-weight: 500;
 }
 
+/* Zaman çizgisi: parkenin üstünde dönem düğmeleri ve yürüme düğmeleri */
+.zaman-cizgisi {
+  --odak: var(--duvar-uzeri);
+  position: absolute;
+  z-index: 4;
+  right: max(4vw, 1rem);
+  bottom: calc((var(--parke-boyu) - var(--dokunma-yuksekligi)) / 2);
+  left: max(4vw, 1rem);
+  display: flex;
+  gap: var(--bosluk-xs);
+  color: var(--duvar-uzeri);
+}
+
+.zaman-cizgisi[hidden] {
+  display: none;
+}
+
+.zaman-cizgisi button {
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+}
+
+.zaman-cizgisi > button,
+.yillar {
+  background-color: var(--cizgi-zemini);
+}
+
+.zaman-cizgisi > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--dokunma-yuksekligi);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.yillar {
+  position: relative;
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.yillar button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  outline-offset: -4px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Düğmenin başındaki nokta o dönemin duvar rengi */
+.yillar button::before {
+  content: "";
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background-color: var(--renk);
+}
+
+/* Dar ekranda yalnızca bulunulan dönemin yılı yazılır */
+.yillar button:not([aria-current]) span {
+  display: none;
+}
+
+.yillar button[aria-current] {
+  flex: none;
+  padding: 0 0.8rem;
+  font-weight: 600;
+}
+
+/* Dar ekranda parmakla kaydırılır, ileri ve geri düğmeleri yer kaplamasın */
+#geri,
+#ileri {
+  display: none;
+}
+
+/* Duvarın ne kadarı geçildi? --ilerleme 0 ile 1 arasında, JavaScript'ten gelir */
+.yillar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background-color: var(--ilerleme-rengi);
+  transform: scaleX(var(--ilerleme, 0));
+  transform-origin: left;
+}
+
+/* Dururken üçgen, yürürken iki çizgi görünür */
+#oynat[aria-pressed="false"] .oynat-cizgileri,
+#oynat[aria-pressed="true"] .oynat-ucgeni {
+  display: none;
+}
+
 /* Detay sayfasındaki görsel: dışta çerçeve, içte paspartu */
 .eser-gorseli {
   display: block;
@@ -567,7 +697,8 @@ label {
   color: var(--metin);
 }
 
-.cizgili:disabled {
+.cizgili:disabled,
+.acik:disabled {
   opacity: 0.6;
   cursor: default;
 }
@@ -1057,6 +1188,21 @@ main > .eser-detay:first-child {
 
 /* Tablet: 600px ve üstü */
 @media (min-width: 600px) {
+  /* Zaman çizgisinde beş dönemin yılı da sığar */
+  .yillar button:not([aria-current]) span {
+    display: inline;
+  }
+
+  .yillar button,
+  .yillar button[aria-current] {
+    flex: 1 0 auto;
+  }
+
+  #geri,
+  #ileri {
+    display: grid;
+  }
+
   .ust-bolum {
     column-gap: var(--bosluk-m);
   }
@@ -1228,10 +1374,23 @@ textarea,
     background-color: var(--vurgu-hover);
   }
 
-  .dugme.acik:hover {
+  .acik:hover {
     border-color: var(--duvar-uzeri);
     background-color: var(--duvar-uzeri);
     color: var(--cerceve-ahsap);
+  }
+
+  .acik.dolu:hover {
+    background-color: transparent;
+    color: var(--duvar-uzeri);
+  }
+
+  .zaman-cizgisi > button:hover {
+    background-color: #000;
+  }
+
+  .yillar button:hover {
+    background-color: rgba(255, 255, 255, 0.14);
   }
 
   .duvar-sonu .dugme:hover {
