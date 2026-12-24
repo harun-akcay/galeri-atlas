@@ -150,13 +150,28 @@
       <button type="button" id="pencere-gorseli" class="pencere-gorseli" aria-label="Tabloyu yakınlaştır" aria-pressed="false"></button>
     </div>
 
-    <div class="pencere-bilgisi">
+    <div id="pencere-bilgisi" class="pencere-bilgisi">
       <h2 id="pencere-adi"></h2>
       <p id="pencere-ressami"></p>
       <p id="pencere-yili"></p>
       <div id="pencere-dugmeleri" class="pencere-dugmeleri">
         <a id="pencere-kunyesi" class="dugme" href="eser.html">Bütün künyesi</a>
       </div>
+
+      <!-- Tablonun ölçüsü bilinmiyorsa gizlenir -->
+      <figure id="gercek-boy" class="gercek-boy">
+        <div class="boy-sahnesi" aria-hidden="true">
+          <div id="boy-tablosu" class="boy-tablosu"></div>
+          <img class="boy-kisisi" src="img/adam.svg" alt="170 cm boyunda bir kişi">
+        </div>
+        <figcaption id="boy-yazisi"></figcaption>
+      </figure>
+
+      <section id="ayni-yillar" aria-labelledby="ayni-yillar-basligi">
+        <h3 id="ayni-yillar-basligi">Aynı yıllarda</h3>
+        <p id="ayni-yillar-durumu" role="status"></p>
+        <div id="ayni-yillar-listesi" class="ayni-yillar-listesi"></div>
+      </section>
     </div>
   </dialog>
 </body>

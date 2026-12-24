@@ -5,9 +5,16 @@ const pencere = document.getElementById("pencere");
 const pencereDuvari = document.getElementById("pencere-duvari");
 const yakinlasmaDugmesi = document.getElementById("pencere-gorseli");
 const pencereDugmeleri = document.getElementById("pencere-dugmeleri");
+const kapatDugmesi = document.getElementById("pencere-kapat");
+const ayniYillar = document.getElementById("ayni-yillar");
+const ayniYillarDurumu = document.getElementById("ayni-yillar-durumu");
+const ayniYillarListesi = document.getElementById("ayni-yillar-listesi");
 
 // Pencere kapanınca dönülecek yer: { gorsel, odak }
 let acildigiYer = null;
+
+// Pencerede gösterilen tablonun kimliği
+let acikTablo = null;
 
 /* ---------- İçerik ---------- */
 // Tablonun yapıldığı dönem; pencere o dönemin duvar rengini ve çerçevesini alır
@@ -17,6 +24,7 @@ function tablonunDonemi(tablo) {
 }
 
 function pencereyiDoldur(tablo) {
+  acikTablo = tablo.id;
   const donem = tablonunDonemi(tablo);
   pencere.style.setProperty("--renk", donem.duvarRengi);
   pencere.style.setProperty("--yazi", donem.yaziRengi);
@@ -40,6 +48,89 @@ function pencereyiDoldur(tablo) {
   koleksiyonDugmesiniBagla(eklemeDugmesi, tablo);
   pencereDugmeleri.querySelector("button")?.remove();
   pencereDugmeleri.prepend(eklemeDugmesi);
+
+  gercekBoyuGoster(tablo);
+  ayniYillariGoster(tablo);
+}
+
+/* ---------- Gerçek boy ---------- */
+// Tablo, 170 cm'lik bir kişinin yanında aynı ölçekte görünür.
+// Buradaki sayılar santimetre; CSS bunları sahneye sığacak ölçekle çarpar.
+function gercekBoyuGoster(tablo) {
+  const kutu = document.getElementById("gercek-boy");
+  const { en, boy } = tablo;
+  kutu.hidden = !(en && boy);
+
+  if (kutu.hidden) {
+    return;
+  }
+
+  // Tablonun ortası göz hizasında (155 cm), altı yerden en az 25 cm yukarıda
+  const yerdenYukseklik = Math.max(25, 155 - boy / 2);
+
+  kutu.style.setProperty("--en", en);
+  kutu.style.setProperty("--boy", boy);
+  kutu.style.setProperty("--yukseklik", yerdenYukseklik);
+  // Sahne en az kişinin boyu kadar yüksek; yanda kişiye ve boşluklara 120 cm kalır
+  kutu.style.setProperty("--sahne-boyu", Math.max(185, yerdenYukseklik + boy + 10));
+  kutu.style.setProperty("--sahne-eni", en + 120);
+
+  document.getElementById("boy-tablosu").replaceChildren(gorselOlustur(tablo));
+  const yaz = (sayi) => sayi.toLocaleString("tr");
+  document.getElementById("boy-yazisi").textContent =
+    `Eni ${yaz(en)} cm, boyu ${yaz(boy)} cm. Yanındaki kişi 170 cm.`;
+}
+
+/* ---------- Aynı yıllarda ---------- */
+function komsuOlustur(tablo) {
+  const baglanti = gorselBaglantisiOlustur(tablo, "komsu");
+  baglanti.title = `${tablo.ad}, ${tablo.sanatci}, ${tablo.yil}`;
+  baglanti.addEventListener("click", (olay) => {
+    if (!yeniSekmeMi(olay)) {
+      olay.preventDefault();
+      komsuyaGec(tablo);
+    }
+  });
+
+  return baglanti;
+}
+
+async function ayniYillariGoster(tablo) {
+  ayniYillar.hidden = false;
+  ayniYillarDurumu.textContent = "Tablolar yükleniyor…";
+  ayniYillarListesi.replaceChildren();
+
+  let komsular = [];
+
+  try {
+    komsular = await ayniYillariGetir(tablo);
+  } catch (hata) {
+    console.error(hata);
+    // Müzenin sunucusu yanıt vermediyse kayıtlı 45 tablodan seçilir
+    komsular = ayniYillariSec(YEDEK_TABLOLAR, tablo)
+      .map((kayit) => ({ ...kayit, yil: yiliCevir(kayit.yil) }));
+  }
+
+  // Yanıt beklenirken başka tabloya geçildiyse bu liste artık eski
+  if (acikTablo !== tablo.id) {
+    return;
+  }
+
+  ayniYillarDurumu.textContent = "";
+  ayniYillarListesi.replaceChildren(...komsular.map(komsuOlustur));
+  // Liste gelmediyse bölüm boş durmasın
+  ayniYillar.hidden = komsular.length === 0;
+}
+
+// Pencere kapanmadan içindeki tablo değişir
+function komsuyaGec(tablo) {
+  // Bu tablo tıklanan yerde asılı değil, kapanırken oraya küçülmesin
+  acildigiYer.gorsel = null;
+  pencereyiDoldur(tablo);
+  pencere.scrollTop = 0;
+  document.getElementById("pencere-bilgisi").scrollTop = 0;
+  // Tıklanan bağlantı silindi, odak pencerenin içinde kalsın
+  kapatDugmesi.focus();
 }
 
 /* ---------- Açma ve kapatma ---------- */
@@ -79,11 +170,23 @@ function pencereyiAc(tablo, acan, gorsel) {
   gecis.ready.catch(() => {});
 }
 
+// Pencereyi kapatır, odağı tıklanan tabloya geri verir
+function pencereyiBitir() {
+  pencere.close();
+  acildigiYer.odak.focus({ preventScroll: true });
+  // Pencerede eklenen tablonun karttaki düğmesi de değişsin
+  butunDugmeleriGuncelle();
+}
+
 function pencereyiKapat() {
+  if (!pencere.open) {
+    return;
+  }
+
   const gorsel = acildigiYer?.gorsel;
 
   if (!gecisYapilirMi(gorsel)) {
-    pencere.close();
+    pencereyiBitir();
     return;
   }
 
@@ -91,7 +194,7 @@ function pencereyiKapat() {
   yakinlasmayiAyarla(false);
 
   const gecis = document.startViewTransition(() => {
-    pencere.close();
+    pencereyiBitir();
     gorsel.style.viewTransitionName = GECIS_ADI;
   });
 
@@ -101,15 +204,17 @@ function pencereyiKapat() {
   });
 }
 
+// Ctrl, Shift ya da orta tuşla yeni sekmede açmak isteyene karışılmaz
+function yeniSekmeMi(olay) {
+  return olay.ctrlKey || olay.metaKey || olay.shiftKey || olay.altKey;
+}
+
 // Bağlantıya düz tıklanınca detay sayfası yerine pencere açılır.
 // kutu: tablonun görselini de içeren kart ya da bağlantının kendisi
 function pencereyeBagla(baglanti, tablo, kutu) {
   baglanti.addEventListener("click", (olay) => {
-    // Ctrl, Shift ya da orta tuşla yeni sekmede açmak isteyene karışılmaz
-    const yeniSekme = olay.ctrlKey || olay.metaKey || olay.shiftKey || olay.altKey;
-
     // defaultPrevented: duvarı çekip bırakmış, tıklama sayılmaz
-    if (yeniSekme || olay.defaultPrevented) {
+    if (yeniSekmeMi(olay) || olay.defaultPrevented) {
       return;
     }
 
@@ -139,7 +244,7 @@ yakinlasmaDugmesi.addEventListener("click", () => {
 yakinlasmaDugmesi.addEventListener("pointerdown", bakilanYeriAyarla);
 yakinlasmaDugmesi.addEventListener("pointermove", bakilanYeriAyarla);
 
-document.getElementById("pencere-kapat").addEventListener("click", pencereyiKapat);
+kapatDugmesi.addEventListener("click", pencereyiKapat);
 
 // Tablonun çevresindeki boş duvara tıklamak da kapatır
 pencereDuvari.addEventListener("click", (olay) => {
@@ -152,10 +257,4 @@ pencereDuvari.addEventListener("click", (olay) => {
 pencere.addEventListener("cancel", (olay) => {
   olay.preventDefault();
   pencereyiKapat();
-});
-
-pencere.addEventListener("close", () => {
-  acildigiYer?.odak.focus({ preventScroll: true });
-  // Pencerede eklenen tablonun karttaki düğmesi de değişsin
-  butunDugmeleriGuncelle();
 });

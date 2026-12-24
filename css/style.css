@@ -800,6 +800,61 @@ label {
   color: var(--renk);
 }
 
+/* Gerçek boy: sahne bir kapsayıcı, --cm onun içinde 1 santimetrenin karşılığı.
+   Hem yüksekliğe (cqh) hem genişliğe (cqw) sığan ölçek seçilir. */
+.gercek-boy {
+  margin: var(--bosluk-l) 0 0;
+}
+
+.boy-sahnesi {
+  --cm: min(100cqh / var(--sahne-boyu), 100cqw / var(--sahne-eni));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 13rem;
+  border-bottom: 8px solid var(--parke);
+  background-color: rgba(255, 255, 255, 0.09);
+  container-type: size;
+}
+
+.boy-tablosu img,
+.boy-tablosu .gorsel-yok {
+  width: calc(var(--cm) * var(--en));
+  max-width: none;
+  height: calc(var(--cm) * var(--boy));
+  margin-bottom: calc(var(--cm) * var(--yukseklik));
+  box-shadow: 0 0 0 2px var(--cerceve-pirinc);
+  object-fit: cover;
+}
+
+.boy-kisisi {
+  max-width: none;
+  height: calc(var(--cm) * 170);
+  margin-left: calc(var(--cm) * 25);
+}
+
+.gercek-boy figcaption {
+  margin-top: var(--bosluk-xs);
+  font-size: 0.9375rem;
+}
+
+.pencere-bilgisi h3 {
+  margin: var(--bosluk-l) 0 var(--bosluk-xs);
+  font-size: 1.25rem;
+}
+
+.ayni-yillar-listesi {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+}
+
+.komsu img {
+  width: 100%;
+  height: 5rem;
+  object-fit: cover;
+}
+
 .pencere-kapat {
   position: fixed;
   z-index: 1;
@@ -1394,7 +1449,7 @@ main > .eser-detay:first-child {
 @media (min-width: 600px) {
   /* Tablo penceresi: solda görsel, sağda bilgiler */
   .pencere[open] {
-    grid-template-rows: 1fr;
+    grid-template-rows: minmax(0, 1fr);
     grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 1fr);
   }
 
@@ -1406,7 +1461,13 @@ main > .eser-detay:first-child {
     max-height: calc(100svh - 2 * var(--bosluk-l) - 2rem);
   }
 
+  .pencere-kapat {
+    right: var(--bosluk-l);
+  }
+
   .pencere-bilgisi {
+    /* Uzun bilgiler kendi içinde kayar, tablo yerinde kalır */
+    overflow-y: auto;
     padding: 6rem var(--bosluk-l) var(--bosluk-l);
   }
 
@@ -1618,6 +1679,10 @@ textarea,
   .pencere-dugmeleri .dolu:hover {
     background-color: transparent;
     color: var(--yazi);
+  }
+
+  .komsu:hover img {
+    box-shadow: 0 0 0 3px var(--yazi);
   }
 
   .pencere-gorseli:hover {

@@ -9,6 +9,8 @@ const kunye = document.getElementById("kunye");
 const koleksiyonDugmesi = document.getElementById("koleksiyon-dugmesi");
 const tekrarDeneDugmesi = document.getElementById("tekrar-dene");
 const galeriyeDon = document.getElementById("galeriye-don");
+const ayniYillarBolumu = document.getElementById("ayni-yillar");
+const ayniYillarListesi = document.getElementById("ayni-yillar-listesi");
 
 const eserKimligi = new URLSearchParams(location.search).get("id");
 
@@ -78,6 +80,18 @@ function eseriGoster(eser) {
   koleksiyonDugmesi.hidden = false;
 }
 
+// Sayfanın altındaki "Aynı yıllarda" bölümü. Ek bir bilgi olduğu için
+// tablolar gelmezse hata yazılmaz, bölüm gizli kalır.
+async function ayniYillariGoster(eser) {
+  try {
+    const eserler = await ayniYillariGetir(eser);
+    ayniYillarListesi.replaceChildren(...eserler.map((benzer) => kartOlustur(benzer)));
+    ayniYillarBolumu.hidden = eserler.length === 0;
+  } catch (hata) {
+    console.error(hata);
+  }
+}
+
 function bulunamadiGoster() {
   durumGoster("Tablo bulunamadı", "Bu adreste bir tablo yok. Galeriden başka bir tablo seçebilirsin.", { galeriBaglantisi: true });
 }
@@ -91,6 +105,7 @@ async function eseriYukle() {
     // Adres elle yazılırsa müzenin heykel, baskı gibi başka eserleri de gelebilir
     if (eser.tur === "Painting") {
       eseriGoster(eser);
+      ayniYillariGoster(eser);
     } else {
       bulunamadiGoster();
     }

@@ -13,8 +13,8 @@ const DETAY_ALANLARI = LISTE_ALANLARI + ",department,measurements";
 // Verilen adrese istek atar ve gelen JSON'u döndürür.
 // İnternet yoksa ya da süre dolarsa fetch, sunucu hata verirse aşağıdaki throw hata fırlatır;
 // hatayı bu fonksiyonu çağıran sayfa try/catch ile yakalar.
-async function veriGetir(adres) {
-  const yanit = await fetch(adres, { signal: AbortSignal.timeout(SURE_SINIRI) });
+async function veriGetir(adres, sureSiniri = SURE_SINIRI) {
+  const yanit = await fetch(adres, { signal: AbortSignal.timeout(sureSiniri) });
 
   if (!yanit.ok) {
     const hata = new Error("API hatası: " + yanit.status);
@@ -85,7 +85,7 @@ function eseriSadelestir(kayit) {
 // Yağlı boya tabloların listesini getirir. Verilmeyen seçenek listeyi daraltmaz.
 // arama: aranan metin, konu: KONULAR'daki İngilizce kelime, donem: DONEMLER dizisinin bir öğesi
 // atla: baştan kaç tablonun atlanacağı, adet: en çok kaç tablo geleceği
-async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0, adet = SAYFA_BOYUTU } = {}) {
+async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0, adet = SAYFA_BOYUTU, sureSiniri } = {}) {
   // URLSearchParams boşluk ve Türkçe harfleri adrese uygun hale getirir
   const parametreler = new URLSearchParams({
     cc0: 1,
@@ -113,12 +113,39 @@ async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0, adet
     parametreler.set("created_before", donem.sonYil);
   }
 
-  const sonuc = await veriGetir(API_ADRESI + "?" + parametreler);
+  const sonuc = await veriGetir(API_ADRESI + "?" + parametreler, sureSiniri);
 
   return {
     toplam: sonuc.info.total,
     eserler: sonuc.data.map(eseriSadelestir)
   };
+}
+
+// Bir listeden verilen tabloyla aynı yıllarda (en çok beş yıl önce ya da sonra)
+// yapılmış dört tabloyu seçer. Yılı en yakın olanlar başta gelir, kendisi çıkarılır.
+function ayniYillariSec(tablolar, tablo) {
+  const uzaklik = (digeri) => Math.abs(digeri.baslangicYili - tablo.baslangicYili);
+
+  return tablolar
+    .filter((digeri) => digeri.id !== tablo.id && uzaklik(digeri) <= 5)
+    .sort((a, b) => uzaklik(a) - uzaklik(b))
+    .slice(0, 4);
+}
+
+async function ayniYillariGetir(tablo) {
+  const yil = tablo.baslangicYili;
+
+  if (!yil) {
+    return [];
+  }
+
+  const sonuc = await eserleriGetir({
+    donem: { ilkYil: yil - 5, sonYil: yil + 5 },
+    // Ek bir bilgi olduğu için listeler kadar uzun beklenmez
+    sureSiniri: 8000
+  });
+
+  return ayniYillariSec(sonuc.eserler, tablo);
 }
 
 // Tek bir tablonun ayrıntılarını kimliğiyle getirir
