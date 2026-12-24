@@ -7,6 +7,8 @@ const duvarYuzeyi = document.getElementById("duvar-yuzeyi");
 const duvarKisisi = document.getElementById("duvar-kisisi");
 const asiliTablolar = document.getElementById("asili-tablolar");
 const secenekler = document.getElementById("duvar-secenekleri");
+const geriDugmesi = document.getElementById("duvar-geri");
+const ileriDugmesi = document.getElementById("duvar-ileri");
 
 // Duvardaki bütün ölçüler metre. x soldan, y yerden tablonun ortasına kadar.
 const GOZ_HIZASI = 1.55;
@@ -18,6 +20,12 @@ const UST_USTE_ARA = 0.2;
 const SAG_PAY = 0.25;
 // Çerçevenin duvarın kenarına değmemesi için
 const KENAR_PAYI = 0.1;
+
+// Tablolar sığmayınca duvar en çok bu kadar küçülür, sonrası yana kayar.
+// Telefonda tablolar zaten küçük olduğu için daha az küçülür.
+const EN_KUCUK_OLCEK = { telefon: 0.85, genis: 0.6 };
+// Müzede ölçüsü yazmayan tablonun duvardaki boyu (santimetre)
+const VARSAYILAN_BOY = 80;
 
 /* ---------- Kayıt ---------- */
 // localStorage'daki "duvarim": { renk, cerceve, yerler: { kimlik: { x, y } } }.
@@ -34,6 +42,19 @@ function duvarimiOku() {
 
 function duvarimiYaz(degisenler) {
   kayitYaz("duvarim", { ...duvarimiOku(), ...degisenler });
+}
+
+/* ---------- Ölçüler ---------- */
+// Ölçüsü eksik tablo da duvara asılsın: eksik olan, görselin oranından bulunur
+function olcuyuTamamla(tablo) {
+  const oran = tablo.oran || 1;
+  const boy = tablo.boy || (tablo.en ? tablo.en / oran : VARSAYILAN_BOY);
+
+  return { ...tablo, boy, en: tablo.en || boy * oran };
+}
+
+function asilacakTablolar() {
+  return koleksiyonuOku().map(olcuyuTamamla);
 }
 
 /* ---------- Yerleştirme ---------- */
@@ -119,9 +140,49 @@ function duvarBoyu() {
 // Duvar 3 metre yüksek ve en az ekran kadar geniş (CSS'te min-width),
 // tablolar sığmazsa büyür
 function duvariBuyut() {
-  const sagKenarlar = asililar.map((asili) => sagKenar(asili) + SAG_PAY);
-  duvarYuzeyi.style.setProperty("--duvar-eni", Math.max(1, ...sagKenarlar));
+  duvarYuzeyi.style.setProperty("--duvar-eni", gerekenEn());
   duvarYuzeyi.style.setProperty("--duvar-boyu", duvarBoyu());
+  okDugmeleriniGuncelle();
+}
+
+// En sağdaki tabloya kadar kaç metre duvar gerekiyor?
+function gerekenEn() {
+  return Math.max(1, ...asililar.map((asili) => sagKenar(asili) + SAG_PAY));
+}
+
+function olcegiAyarla(olcek) {
+  duvarimBolumu.style.setProperty("--olcek", olcek);
+}
+
+// Tabloların hepsi görünsün diye duvardan uzaklaşır. Kişi de aynı oranda
+// küçüldüğü için tabloların gerçek boyu yine anlaşılır.
+function duvariSigdir() {
+  olcegiAyarla(1);
+  // 2 piksel pay: yuvarlama yüzünden kaydırma çubuğu çıkmasın
+  const gorunenEn = (oda.clientWidth - 2) / metreyiOlc();
+  const enKucuk = oda.clientWidth < 600 ? EN_KUCUK_OLCEK.telefon : EN_KUCUK_OLCEK.genis;
+  olcegiAyarla(Math.min(1, Math.max(enKucuk, gorunenEn / gerekenEn())));
+  duvariBuyut();
+}
+
+// Oklar yalnızca duvar ekrana sığmıyorsa ve o yönde devamı varsa görünür
+function okDugmeleriniGuncelle() {
+  // Birkaç piksellik fark için düğme çıkmasın
+  const pay = 20;
+  const son = duvarYuzeyi.offsetWidth - oda.clientWidth;
+  const odaktaki = document.activeElement;
+  geriDugmesi.hidden = oda.scrollLeft < pay;
+  ileriDugmesi.hidden = oda.scrollLeft > son - pay;
+
+  // Basılan ok gizlenince klavye odağı kaybolmasın, duvara geçsin
+  if (odaktaki?.hidden) {
+    oda.focus({ preventScroll: true });
+  }
+}
+
+function duvardaYuru(yon) {
+  const azHareket = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  oda.scrollBy({ left: yon * oda.clientWidth * 0.7, behavior: azHareket ? "auto" : "smooth" });
 }
 
 function asiliTabloOlustur(tablo) {
@@ -131,7 +192,9 @@ function asiliTabloOlustur(tablo) {
   baglanti.style.setProperty("--en", tablo.en / 100);
   baglanti.style.setProperty("--boy", tablo.boy / 100);
   baglanti.setAttribute("aria-describedby", "duvar-yardimi");
-  pencereyeBagla(baglanti, tablo, baglanti);
+  // Pencereye asıl kayıt gider, tamamlanan ölçü gerçekmiş gibi yazılmasın
+  const kayit = koleksiyonuOku().find((kayitli) => kayitli.id === tablo.id);
+  pencereyeBagla(baglanti, kayit, baglanti);
 
   return baglanti;
 }
@@ -148,21 +211,24 @@ function gorunumuUygula() {
 }
 
 function duvariCiz() {
-  const koleksiyon = koleksiyonuOku();
-  const olcululer = koleksiyon.filter((tablo) => tablo.en && tablo.boy);
+  const tablolar = asilacakTablolar();
 
   gorunumuUygula();
-  asililar = yerleriBul(olcululer).map((yer) => ({ ...yer, oge: asiliTabloOlustur(yer.tablo) }));
+  // Yerler, duvarın küçülmemiş haline göre bulunur
+  olcegiAyarla(1);
+  asililar = yerleriBul(tablolar).map((yer) => ({ ...yer, oge: asiliTabloOlustur(yer.tablo) }));
   asililar.forEach(yeriniAyarla);
-  asiliTablolar.replaceChildren(...asililar.map((asili) => asili.oge));
-  duvariBuyut();
+  // Tablolar ölçek bulunduktan sonra eklenir, yoksa her açılışta yerlerine kayarlar
+  asiliTablolar.replaceChildren();
+  duvariSigdir();
+  asiliTablolar.append(...asililar.map((asili) => asili.oge));
 
-  secenekler.hidden = olcululer.length === 0;
-  document.getElementById("duvar-yardimi").hidden = olcululer.length === 0;
+  secenekler.hidden = tablolar.length === 0;
+  document.getElementById("duvar-yardimi").hidden = tablolar.length === 0;
 
-  const olcusuzler = koleksiyon.length - olcululer.length;
+  const olcusuzler = koleksiyonuOku().filter((tablo) => !tablo.en || !tablo.boy).length;
   document.getElementById("duvar-notu").textContent = olcusuzler > 0
-    ? `Müzede ölçüsü yazmayan ${olcusuzler} tablo duvarda değil, yalnızca aşağıdaki listede.`
+    ? `${olcusuzler} tablonun ölçüsü müzede yazmıyor, duvarda yaklaşık boyuyla asılı.`
     : "";
 }
 
@@ -355,16 +421,21 @@ document.getElementById("yan-yana-diz").addEventListener("click", () => {
   duvarimiYaz({ yerler: {} });
 
   // Tablolar yeniden oluşturulmaz, eski yerlerinden kayarak dizilir
-  const yeniYerler = ortalayarakDiz(koleksiyonuOku().filter((tablo) => tablo.en && tablo.boy));
+  olcegiAyarla(1);
+  const yeniYerler = ortalayarakDiz(asilacakTablolar());
   yeniYerler.forEach(({ tablo, x, y }) => {
     const asili = asililar.find((digeri) => digeri.tablo.id === tablo.id);
     Object.assign(asili, { x, y });
     yeriniAyarla(asili);
   });
 
-  duvariBuyut();
+  duvariSigdir();
   oda.scrollTo({ left: 0, behavior: "smooth" });
 });
+
+geriDugmesi.addEventListener("click", () => duvardaYuru(-1));
+ileriDugmesi.addEventListener("click", () => duvardaYuru(1));
+oda.addEventListener("scroll", okDugmeleriniGuncelle, { passive: true });
 
 // Telefonda adres çubuğu gizlenince de "resize" çalışır, yalnızca en değişince çizilir
 let odaEni = oda.clientWidth;

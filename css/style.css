@@ -1256,7 +1256,9 @@ main > .eser-detay:first-child {
 /* --m: 1 metrenin ekrandaki karşılığı. Telefonda 4,5 metre, tablette 6 metre,
    bilgisayarda 8 metre duvar görünür. */
 .duvarim {
-  --m: calc(100vw / 4.5);
+  --metre: calc(100vw / 4.5);
+  /* --olcek JavaScript'ten gelir: tablolar sığmazsa 1'den küçük olur */
+  --m: calc(var(--metre) * var(--olcek, 1));
   --parke-boyu: calc(var(--m) * 0.4);
   position: relative;
   margin-top: var(--bosluk-l);
@@ -1283,6 +1285,32 @@ main > .eser-detay:first-child {
   background:
     linear-gradient(rgba(0, 0, 0, 0.3), transparent 24%),
     radial-gradient(ellipse 60% 60% at 50% 42%, rgba(255, 240, 205, 0.2), transparent);
+}
+
+/* Duvar ekrana sığmayınca kenarlarda duran ileri ve geri düğmeleri */
+.duvar-oku {
+  --odak: var(--duvar-uzeri);
+  position: absolute;
+  z-index: 2;
+  /* Tabloların altında, parkenin üstünde */
+  top: calc(var(--m) * 3 + var(--parke-boyu) - var(--dokunma-yuksekligi) - var(--bosluk-xs));
+  right: calc(var(--dokunma-yuksekligi) + 2 * var(--bosluk-xs));
+  display: grid;
+  place-items: center;
+  width: var(--dokunma-yuksekligi);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--cizgi-zemini);
+  color: var(--duvar-uzeri);
+}
+
+.duvar-oku.ileri {
+  right: var(--bosluk-xs);
+}
+
+.duvar-oku[hidden] {
+  display: none;
 }
 
 /* Parke ve süpürgelik */
@@ -1438,6 +1466,8 @@ main > .eser-detay:first-child {
 
 .duvar-notu {
   margin: var(--bosluk-s) 0 0;
+  /* Yan boşluk genişliğe dahil; sınır kalsaydı geniş ekranda yazıya yer kalmazdı */
+  max-width: none;
   padding: 0 var(--yan-bosluk);
 }
 
@@ -1821,7 +1851,7 @@ main > .eser-detay:first-child {
   }
 
   .duvarim {
-    --m: calc(100vw / 6);
+    --metre: calc(100vw / 6);
   }
 
   /* Yer bol olunca yazı duvarın tam ortasında durur */
@@ -1846,7 +1876,7 @@ main > .eser-detay:first-child {
   }
 
   .duvarim {
-    --m: min(11rem, 100vw / 8.2);
+    --metre: min(11rem, 100vw / 8.2);
   }
 
   /* Form solda, bilet sağda; form gizlenince bilet bütün genişliği kaplar */
@@ -2022,6 +2052,7 @@ textarea {
     background-color: transparent;
   }
 
+  .duvar-oku:hover,
   .zaman-cizgisi > button:hover {
     background-color: #000;
   }
