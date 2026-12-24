@@ -150,6 +150,8 @@ function pencereyiAc(tablo, acan, gorsel) {
   acildigiYer?.gorsel?.style.removeProperty("view-transition-name");
   acildigiYer = { gorsel, odak: acan };
   pencereyiDoldur(tablo);
+  // Geçmişe bir adım eklenir, geri tuşu siteden çıkmak yerine pencereyi kapatır
+  history.pushState({ pencere: true }, "");
 
   if (!gecisYapilirMi(gorsel)) {
     pencere.showModal();
@@ -262,4 +264,21 @@ pencereDuvari.addEventListener("click", (olay) => {
 pencere.addEventListener("cancel", (olay) => {
   olay.preventDefault();
   pencereyiKapat();
+});
+
+// Geri tuşuna basıldı ya da telefonda parmakla geri kaydırıldı
+window.addEventListener("popstate", (olay) => {
+  if (olay.hasUAVisualTransition && pencere.open) {
+    // Geçişi tarayıcı kendisi gösterdi, küçülme bir daha oynatılmaz
+    pencereyiBitir();
+  } else {
+    pencereyiKapat();
+  }
+});
+
+// Pencere düğmeyle ya da Esc ile kapandıysa geçmişe eklenen adım geri alınır
+pencere.addEventListener("close", () => {
+  if (history.state?.pencere) {
+    history.back();
+  }
 });
