@@ -580,13 +580,20 @@ label {
   object-fit: cover;
 }
 
-/* Çerçeveler iç içe gölgelerle çizilir, böylece tablonun ölçüsü değişmez */
+/* Çerçeveler iç içe gölgelerle çizilir, böylece tablonun ölçüsü değişmez.
+   --kat: kalınlıkların çarpanı, yalnızca Duvarım'da 1 pikselden küçük olabilir */
 .pirinc {
-  --cerceve: 0 0 0 2px #5E4419, 0 0 0 9px #B8924C, 0 0 0 11px #7A5A26, 0 0 0 13px #CFAE6D;
+  --cerceve:
+    0 0 0 calc(2 * var(--kat, 1px)) #5E4419,
+    0 0 0 calc(9 * var(--kat, 1px)) #B8924C,
+    0 0 0 calc(11 * var(--kat, 1px)) #7A5A26,
+    0 0 0 calc(13 * var(--kat, 1px)) #CFAE6D;
 }
 
 .ahsap {
-  --cerceve: 0 0 0 2px #C2A062, 0 0 0 11px var(--cerceve-ahsap);
+  --cerceve:
+    0 0 0 calc(2 * var(--kat, 1px)) #C2A062,
+    0 0 0 calc(11 * var(--kat, 1px)) var(--cerceve-ahsap);
 }
 
 .ince {
@@ -594,7 +601,9 @@ label {
 }
 
 .beyaz {
-  --cerceve: 0 0 0 2px #C9C5B9, 0 0 0 11px #EFECE4;
+  --cerceve:
+    0 0 0 calc(2 * var(--kat, 1px)) #C9C5B9,
+    0 0 0 calc(11 * var(--kat, 1px)) #EFECE4;
 }
 
 .tablo-etiketi {
@@ -1257,6 +1266,8 @@ main > .eser-detay:first-child {
   --metre: calc(100vw / 4.5);
   /* --olcek JavaScript'ten gelir: tablolar sığmazsa 1'den küçük olur */
   --m: calc(var(--metre) * var(--olcek, 1));
+  /* Çerçeve de duvarla birlikte küçülür, telefonda alt alta asılan tablolar değmez */
+  --kat: min(1px, var(--m) * 0.006);
   --parke-boyu: calc(var(--m) * 0.4);
   position: relative;
   margin-top: var(--bosluk-l);
