@@ -36,7 +36,6 @@
 
   /* Form ve durum mesajları */
   --hata: #B3261E;
-  --basari: #2E6B3F;
 
   /* Yazı tipleri */
   --yazi-baslik: "Bodoni Moda", Georgia, serif;
@@ -78,7 +77,6 @@ body.koyu {
   --vurgu-hover: #B7D6CC;
   --paspartu: #E4E5E1;
   --hata: #F2A09A;
-  --basari: #8FCBA0;
 
   /* Açılır liste oku ve takvim simgesi gibi tarayıcı parçaları da koyu olsun */
   color-scheme: dark;
@@ -2099,6 +2097,13 @@ textarea {
     text-decoration: underline;
     text-decoration-thickness: 1px;
   }
+}
+
+/* Yazı yazılan ya da seçim yapılan alanın kenarlığı da renklenir */
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--vurgu);
 }
 
 /* Yatay menü açık zeminde durur, renkleri ona göre */
