@@ -557,15 +557,15 @@ label {
 }
 
 /* Çerçeveler iç içe gölgelerle çizilir, böylece tablonun ölçüsü değişmez */
-.tablo.pirinc {
+.pirinc {
   --cerceve: 0 0 0 2px #5E4419, 0 0 0 9px #B8924C, 0 0 0 11px #7A5A26, 0 0 0 13px #CFAE6D;
 }
 
-.tablo.ahsap {
+.ahsap {
   --cerceve: 0 0 0 2px #C2A062, 0 0 0 11px var(--cerceve-ahsap);
 }
 
-.tablo.ince {
+.ince {
   --cerceve: 0 0 0 5px #1B1B1A;
 }
 
@@ -696,6 +696,125 @@ label {
 #oynat[aria-pressed="false"] .oynat-cizgileri,
 #oynat[aria-pressed="true"] .oynat-ucgeni {
   display: none;
+}
+
+/* Tablo penceresi: bütün ekranı kaplar, rengi tablonun döneminden gelir.
+   Telefonda görsel üstte, bilgiler altta (Grid). */
+.pencere {
+  --odak: var(--yazi);
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: var(--renk);
+  color: var(--yazi);
+}
+
+.pencere[open] {
+  display: grid;
+  grid-template-rows: max-content 1fr;
+}
+
+/* Pencere açıkken arkadaki sayfa kaymaz */
+:root:has(.pencere[open]) {
+  overflow: hidden;
+}
+
+.pencere-duvari {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 55svh;
+  /* Yakınlaşan tablo bilgilerin üstüne taşmasın */
+  overflow: hidden;
+  /* Üstte Kapat düğmesine yer kalır */
+  padding: 5.5rem var(--bosluk-m) var(--bosluk-l);
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 240, 205, 0.22), transparent 70%);
+}
+
+.pencere-gorseli {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: inherit;
+  cursor: zoom-in;
+}
+
+.pencere-gorseli img {
+  max-height: 48svh;
+  box-shadow: var(--cerceve), 0 1.6rem 2.8rem rgba(0, 0, 0, 0.5);
+  transform-origin: var(--x, 50%) var(--y, 50%);
+  transition: transform 0.4s;
+  /* Duvardaki tablo bu ada sahip öğeye dönüşerek büyür */
+  view-transition-name: tablo;
+}
+
+.pencere-gorseli[aria-pressed="true"] {
+  cursor: zoom-out;
+  /* Yakınken parmak sayfayı değil tabloyu gezdirir */
+  touch-action: none;
+}
+
+.pencere-gorseli[aria-pressed="true"] img {
+  transform: scale(2.4);
+}
+
+.pencere-bilgisi {
+  padding: var(--bosluk-m);
+  background-color: rgba(0, 0, 0, 0.16);
+}
+
+.pencere-bilgisi h2 {
+  margin: 0 0 var(--bosluk-s);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-style: italic;
+}
+
+.pencere-bilgisi p {
+  margin: 0 0 var(--bosluk-xs);
+}
+
+.pencere-dugmeleri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-xs);
+  margin-top: var(--bosluk-m);
+}
+
+/* Penceredeki düğmeler dönemin renklerini kullanır: ilki dolu, diğerleri boş */
+.pencere-dugmeleri button,
+.pencere-dugmeleri .dugme,
+.pencere-kapat {
+  border-color: var(--yazi);
+  background-color: transparent;
+  color: var(--yazi);
+}
+
+.pencere-dugmeleri .dolu {
+  background-color: var(--yazi);
+  color: var(--renk);
+}
+
+.pencere-kapat {
+  position: fixed;
+  z-index: 1;
+  top: var(--bosluk-s);
+  right: var(--bosluk-s);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1.1rem 0 0.8rem;
+  background-color: var(--renk);
+}
+
+::view-transition-group(tablo) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* Detay sayfasındaki görsel: dışta çerçeve, içte paspartu */
@@ -1273,6 +1392,24 @@ main > .eser-detay:first-child {
 }
 
 @media (min-width: 600px) {
+  /* Tablo penceresi: solda görsel, sağda bilgiler */
+  .pencere[open] {
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 1fr);
+  }
+
+  .pencere-duvari {
+    padding: var(--bosluk-l);
+  }
+
+  .pencere-gorseli img {
+    max-height: calc(100svh - 2 * var(--bosluk-l) - 2rem);
+  }
+
+  .pencere-bilgisi {
+    padding: 6rem var(--bosluk-l) var(--bosluk-l);
+  }
+
   /* Zaman çizgisinde beş dönemin yılı da sığar */
   .yillar button:not([aria-current]) span {
     display: inline;
@@ -1468,6 +1605,23 @@ textarea,
   .acik.dolu:hover {
     background-color: transparent;
     color: var(--duvar-uzeri);
+  }
+
+  .pencere-dugmeleri .dugme:hover,
+  .pencere-dugmeleri .dolu:hover,
+  .pencere-kapat:hover {
+    border-color: var(--yazi);
+    background-color: var(--yazi);
+    color: var(--renk);
+  }
+
+  .pencere-dugmeleri .dolu:hover {
+    background-color: transparent;
+    color: var(--yazi);
+  }
+
+  .pencere-gorseli:hover {
+    background-color: transparent;
   }
 
   .zaman-cizgisi > button:hover {

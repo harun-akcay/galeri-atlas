@@ -192,6 +192,9 @@ function sergiKartiOlustur(eser) {
   alt.append(yazilar, eklemeDugmesiOlustur(eser));
 
   kart.append(gorselBaglantisiOlustur(eser, "sergi-gorseli"), alt);
+  // Görsele ya da ada tıklanınca tablo penceresi açılır (js/pencere.js)
+  kart.querySelectorAll("a").forEach((baglanti) => pencereyeBagla(baglanti, eser, kart));
+
   return kart;
 }
 

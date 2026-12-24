@@ -66,6 +66,7 @@ function tabloOlustur(tablo, cerceve) {
   );
 
   baglanti.append(gorselOlustur(tablo), etiket);
+  pencereyeBagla(baglanti, tablo, baglanti);
   return baglanti;
 }
 
@@ -342,12 +343,13 @@ function cekmeTiklamasiniEngelle(olay) {
 function okTusunaBas(olay) {
   const yonler = { ArrowRight: 1, ArrowLeft: -1 };
   const yon = yonler[olay.key];
-  const yaziyor = olay.target.closest("input, select, textarea");
+  // Yazı yazarken ve tablo penceresi açıkken duvar yürümez
+  const mesgul = olay.target.closest("input, select, textarea, dialog");
   // Alt + sol ok tarayıcıda "geri" demek, ona karışılmaz
   const kisayol = olay.altKey || olay.ctrlKey || olay.metaKey || olay.shiftKey;
   const duvarGorunuyor = serit.getBoundingClientRect().bottom > innerHeight * 0.4;
 
-  if (yon && !yaziyor && !kisayol && duvarGorunuyor) {
+  if (yon && !mesgul && !kisayol && duvarGorunuyor) {
     olay.preventDefault();
     adimAt(yon * 0.45);
   }
@@ -372,7 +374,8 @@ function yurumeyiHazirla() {
   serit.addEventListener("pointerdown", tut);
   document.addEventListener("pointermove", cek);
   document.addEventListener("pointerup", birak);
-  serit.addEventListener("click", cekmeTiklamasiniEngelle);
+  // true: tablonun kendi tıklama olayından önce çalışsın
+  serit.addEventListener("click", cekmeTiklamasiniEngelle, true);
   // Tarayıcı bağlantıyı ya da resmi sürüklemeye başlamasın
   serit.addEventListener("dragstart", (olay) => olay.preventDefault());
   document.addEventListener("keydown", okTusunaBas);

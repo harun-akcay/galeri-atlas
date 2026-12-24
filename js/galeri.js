@@ -296,7 +296,9 @@ async function rastgeleTabloAc() {
     const sira = Math.floor(Math.random() * toplamEser);
     const sonuc = await eserleriIste(sira, 1);
     rastgeleDugmesi.textContent = "Bana bir tablo seç";
-    location.href = detayAdresiOlustur(sonuc.eserler[0]);
+    // Kapalı düğme odak alamaz, pencere kapanınca odak buraya dönecek
+    rastgeleDugmesi.disabled = false;
+    pencereyiAc(sonuc.eserler[0], rastgeleDugmesi);
   } catch (hata) {
     console.error(hata);
     rastgeleDugmesi.textContent = "Seçilemedi, tekrar dene";

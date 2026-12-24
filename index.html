@@ -11,6 +11,7 @@
   <script src="js/veri.js" defer></script>
   <script src="js/api.js" defer></script>
   <script src="js/kart.js" defer></script>
+  <script src="js/pencere.js" defer></script>
   <script src="js/yedek.js" defer></script>
   <script src="js/duvar.js" defer></script>
   <script src="js/galeri.js" defer></script>
@@ -137,5 +138,26 @@
   <footer class="alt-bolum">
     <p>Tablo bilgileri <a href="https://openaccess-api.clevelandart.org/">Cleveland Museum of Art API</a>'sinden alınmıştır; bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.</p>
   </footer>
+
+  <!-- Tablo penceresi, içini js/pencere.js doldurur -->
+  <dialog id="pencere" class="pencere" aria-labelledby="pencere-adi">
+    <button type="button" id="pencere-kapat" class="pencere-kapat">
+      <svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      Kapat
+    </button>
+
+    <div id="pencere-duvari" class="pencere-duvari">
+      <button type="button" id="pencere-gorseli" class="pencere-gorseli" aria-label="Tabloyu yakınlaştır" aria-pressed="false"></button>
+    </div>
+
+    <div class="pencere-bilgisi">
+      <h2 id="pencere-adi"></h2>
+      <p id="pencere-ressami"></p>
+      <p id="pencere-yili"></p>
+      <div id="pencere-dugmeleri" class="pencere-dugmeleri">
+        <a id="pencere-kunyesi" class="dugme" href="eser.html">Bütün künyesi</a>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
