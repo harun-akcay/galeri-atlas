@@ -1562,10 +1562,166 @@ main > .eser-detay:first-child {
   justify-self: start;
 }
 
-/* Form gönderilince onun yerine gelen teşekkür kutusu */
+/* Form ve bilet: telefonda bilet üstte, geniş ekranda yan yana */
+.ziyaret {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bosluk-l) var(--bosluk-xl);
+}
+
+/* Biletin asılı durduğu duvar; --renk ve --yazi seçilen döneme göre JavaScript'ten gelir */
+.bilet-duvari {
+  --odak: var(--yazi, #F4F4F1);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--bosluk-l);
+  order: -1;
+  padding: var(--bosluk-l) var(--bosluk-s);
+  background-color: var(--renk, #23413B);
+  color: var(--yazi, #F4F4F1);
+  transition: background-color 0.5s;
+}
+
+/* Bilet iki temada da beyaz kâğıt */
+.bilet {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+  width: 100%;
+  max-width: 30rem;
+  background-color: #FFFFFF;
+  box-shadow: 0 1.4rem 2.6rem rgba(0, 0, 0, 0.4);
+  color: #1A1C1B;
+}
+
+/* Koçanın koptuğu yerdeki iki yarım daire, duvarın renginde */
+.bilet::before,
+.bilet::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: 2rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background-color: var(--renk, #23413B);
+  transition: background-color 0.5s;
+}
+
+.bilet::before {
+  top: -0.75rem;
+}
+
+.bilet::after {
+  bottom: -0.75rem;
+}
+
+.bilet p {
+  margin: 0;
+}
+
+.bilet-resmi {
+  display: grid;
+  place-items: center;
+  height: 9rem;
+  background-color: #E4E5E1;
+  color: #5A605D;
+  text-align: center;
+}
+
+.bilet-resmi img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  /* Yüzler çoğunlukla tablonun üst yarısında */
+  object-position: center 15%;
+}
+
+.bilet-resmi p {
+  padding: 0 var(--bosluk-s);
+}
+
+.bilet-yazisi {
+  grid-column: 1;
+  padding: var(--bosluk-s) var(--bosluk-s) var(--bosluk-m);
+}
+
+.bilet .bilet-adi {
+  margin: 0.2rem 0 var(--bosluk-s);
+  font-family: var(--yazi-baslik);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-variation-settings: "opsz" 18;
+  font-weight: 500;
+  line-height: 1.15;
+  /* Çok uzun bir ad biletten taşmasın */
+  overflow-wrap: anywhere;
+}
+
+.bilet dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-xs) var(--bosluk-m);
+  margin: 0;
+}
+
+.bilet dt {
+  color: #5A605D;
+  font-size: 0.8125rem;
+}
+
+.bilet dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Koçan: biletin sağındaki kopan parça, yazısı yukarı doğru okunur */
+.bilet .bilet-kocani {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  display: grid;
+  place-items: center;
+  border-left: 2px dashed #B9BDB9;
+  font-size: 0.875rem;
+  writing-mode: sideways-lr;
+}
+
+.bilet .damga {
+  position: absolute;
+  top: 6.5rem;
+  right: 3.5rem;
+  padding: 0.1rem 1rem;
+  border: 4px solid #8F2F22;
+  background-color: rgba(255, 255, 255, 0.85);
+  color: #8F2F22;
+  font-family: var(--yazi-baslik);
+  font-size: 1.75rem;
+  font-weight: 600;
+  transform: rotate(-12deg);
+  animation: damga-basilir 0.45s 0.25s both;
+}
+
+@keyframes damga-basilir {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(2.2);
+  }
+}
+
+/* Form gönderilince biletin altında çıkan teşekkür mesajı */
 .tesekkur {
-  max-width: 48rem;
-  border-color: var(--basari);
+  display: grid;
+  justify-items: center;
+  gap: var(--bosluk-s);
+  max-width: 30rem;
+  text-align: center;
+}
+
+/* 20. yüzyılın duvarı açık renk, düğme de yazının rengini alır */
+.tesekkur button {
+  border-color: currentColor;
+  color: inherit;
 }
 
 .tesekkur p {
@@ -1723,6 +1879,23 @@ main > .eser-detay:first-child {
     --m: min(11rem, 100vw / 8.2);
   }
 
+  /* Form solda, bilet sağda; form gizlenince bilet bütün genişliği kaplar */
+  .ziyaret:not(:has(#form-bolumu[hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .bilet-duvari {
+    order: 0;
+  }
+
+  .bilet-resmi {
+    height: 14rem;
+  }
+
+  .bilet .damga {
+    top: 11.5rem;
+  }
+
   .eser-detay {
     padding-block: var(--bosluk-xl);
   }
@@ -1871,6 +2044,7 @@ textarea,
     color: var(--duvar-uzeri);
   }
 
+  .tesekkur button:hover,
   .pencere-dugmeleri .dugme:hover,
   .pencere-dugmeleri .dolu:hover,
   .pencere-kapat:hover {

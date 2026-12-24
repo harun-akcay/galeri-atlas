@@ -1,9 +1,16 @@
 // Ziyaret Planla sayfası: form gönderilmeden önce alanları kontrol eder,
-// hatayı ilgili alanın hemen altına yazar
+// hatayı ilgili alanın hemen altına yazar. Yandaki bilet yazdıkça dolar.
 
 const ziyaretFormu = document.getElementById("ziyaret-formu");
+const formBolumu = document.getElementById("form-bolumu");
 const adAlani = document.getElementById("ad-soyad");
 const tarihAlani = document.getElementById("tarih");
+const kisiAlani = document.getElementById("kisi-sayisi");
+const donemAlani = document.getElementById("donem");
+const biletDuvari = document.getElementById("bilet-duvari");
+const biletGorseli = document.getElementById("bilet-gorseli");
+const biletResimYazisi = document.getElementById("bilet-resim-yazisi");
+const damga = document.getElementById("damga");
 const tesekkurKutusu = document.getElementById("tesekkur");
 const tesekkurMesaji = document.getElementById("tesekkur-mesaji");
 const yeniTalepDugmesi = document.getElementById("yeni-talep");
@@ -57,8 +64,8 @@ const kontroller = {
     return "";
   },
 
-  "ilgi-alani"(alan) {
-    return alan.value ? "" : "Bir ilgi alanı seç.";
+  "donem"(alan) {
+    return alan.value ? "" : "Bir dönem seç.";
   },
 
   "mesaj"(alan) {
@@ -93,14 +100,78 @@ function tarihiYaz(deger) {
   });
 }
 
-// Formu gizleyip yerine teşekkür kutusunu gösterir
+/* ---------- Bilet ---------- */
+// Dönem listesi, ana sayfadaki duvarla aynı veriden (js/veri.js) dolar
+function donemleriListele() {
+  DONEMLER.forEach((donem) => {
+    const secenek = document.createElement("option");
+    secenek.value = donem.deger;
+    secenek.textContent = donem.ad;
+    donemAlani.append(secenek);
+  });
+}
+
+// Biletin görseli dönemin ilk tablosudur. Bilgisi js/yedek.js'te kayıtlı,
+// bu yüzden müzenin API'sine istek atılmaz.
+function biletGorseliniAyarla(donem) {
+  const tablo = donem && YEDEK_TABLOLAR.find((kayit) => kayit.id === donem.tablolar[0]);
+
+  // Aynı tablo zaten duruyorsa ya da hâlâ seçim yoksa değişecek bir şey yok
+  if (biletGorseli.dataset.id === String(tablo?.id ?? "")) {
+    return;
+  }
+
+  // Yeni görsel gelene kadar önceki dönemin tablosu görünmesin
+  biletGorseli.hidden = true;
+  biletGorseli.dataset.id = tablo?.id ?? "";
+  biletResimYazisi.textContent = tablo ? "Tablo yükleniyor…" : "Dönemi seç, ilk tablosu buraya gelsin.";
+  biletResimYazisi.hidden = false;
+
+  if (tablo) {
+    biletGorseli.src = tablo.gorsel;
+    biletGorseli.alt = `${tablo.ad}, ${tablo.sanatci}`;
+  } else {
+    biletGorseli.removeAttribute("src");
+  }
+}
+
+biletGorseli.addEventListener("load", () => {
+  biletGorseli.hidden = false;
+  biletResimYazisi.hidden = true;
+});
+
+biletGorseli.addEventListener("error", () => {
+  biletResimYazisi.textContent = "Tablonun görseli yüklenemedi.";
+});
+
+// Formdaki bilgileri bilete yazar. Eksik ya da hatalı bilgi bilete geçmez.
+function biletiDoldur() {
+  const gecerliMi = (alan) => kontroller[alan.id](alan) === "";
+  const donem = DONEMLER.find((aday) => aday.deger === donemAlani.value);
+
+  document.getElementById("bilet-adi").textContent = adAlani.value.trim() || "Adın burada";
+  document.getElementById("bilet-tarihi").textContent =
+    gecerliMi(tarihAlani) ? tarihiYaz(tarihAlani.value) : "Seçilmedi";
+  document.getElementById("bilet-kisisi").textContent =
+    gecerliMi(kisiAlani) ? kisiAlani.value : "Yazılmadı";
+  document.getElementById("bilet-donemi").textContent = donem ? donem.ad : "Seçilmedi";
+
+  // Dönem seçilmediyse CSS'teki yeşil duvar kalır
+  biletDuvari.style.setProperty("--renk", donem ? donem.duvarRengi : "");
+  biletDuvari.style.setProperty("--yazi", donem ? donem.yaziRengi : "");
+  biletGorseliniAyarla(donem);
+}
+
+/* ---------- Gönderme ---------- */
+// Formu gizler, bilete damga basar ve altında teşekkür mesajını gösterir
 function tesekkurGoster() {
   const ad = adAlani.value.trim();
   const tarih = tarihiYaz(tarihAlani.value);
 
   // Adı kullanıcı yazdığı için textContent: HTML yazılsa bile düz metin kalır
   tesekkurMesaji.textContent = `Teşekkürler ${ad}, ${tarih} için tur talebin alındı.`;
-  ziyaretFormu.hidden = true;
+  formBolumu.hidden = true;
+  damga.hidden = false;
   tesekkurKutusu.hidden = false;
 
   // Ekran okuyucu mesajı okusun, telefonda da mesaj ekrana gelsin
@@ -133,14 +204,24 @@ ziyaretFormu.addEventListener("submit", (olay) => {
 // Boş formu yeniden açar
 yeniTalepDugmesi.addEventListener("click", () => {
   ziyaretFormu.reset();
+  biletiDoldur();
   tesekkurKutusu.hidden = true;
-  ziyaretFormu.hidden = false;
+  damga.hidden = true;
+  formBolumu.hidden = false;
   adAlani.focus();
 });
 
-// Hatalı alan düzeltilirken mesaj hemen güncellenir
+// Yazdıkça bilet dolar, hatalı alan düzeltilirken mesajı hemen güncellenir
 ziyaretFormu.addEventListener("input", (olay) => {
+  biletiDoldur();
+
   if (olay.target.getAttribute("aria-invalid") === "true") {
     alaniKontrolEt(olay.target);
   }
 });
+
+donemleriListele();
+biletiDoldur();
+
+// Geri tuşuyla dönünce tarayıcı formu eski haliyle doldurur, bilet de ona uysun
+window.addEventListener("pageshow", biletiDoldur);
