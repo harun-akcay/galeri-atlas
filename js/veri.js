@@ -147,7 +147,7 @@ const KONULAR = [
   },
   {
     deger: "inanc",
-    ad: "İnanç",
+    ad: "Dinî konular",
     // "saint" yok, çünkü Saint-Rémy gibi yerlerin manzaralarını da getiriyor
     kelimeler: [
       "christ", "virgin", "madonna", "holy", "annunciation", "visitation", "nativity", "adoration",
