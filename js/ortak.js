@@ -21,6 +21,58 @@ function kayitYaz(anahtar, deger) {
   }
 }
 
+/* ---------- Siteyi dosyadan açınca ---------- */
+// Site bilgisayardaki dosyadan açılınca Firefox her sayfanın localStorage kaydını
+// ayrı tutar. Bu yüzden kayıtlar, basılan bağlantının adresinde (?kayit=...)
+// öteki sayfaya taşınır. İnternetteki adreste bu bölüm çalışmaz.
+const TASINAN_KAYITLAR = ["koleksiyon", "duvarim", "tema"];
+
+function baglantiylaTasi(olay) {
+  const baglanti = olay.target.closest("a[href]");
+
+  // Sayfa içi bağlantı başka sayfaya gitmez, pencere açan tablo da gitmez
+  if (!baglanti || olay.defaultPrevented || baglanti.getAttribute("href").startsWith("#")) {
+    return;
+  }
+
+  const adres = new URL(baglanti.href);
+  if (adres.protocol !== "file:") {
+    return;
+  }
+
+  adres.searchParams.set("kayit", JSON.stringify({
+    koleksiyon: koleksiyonuOku(),
+    duvarim: kayitOku("duvarim", {}),
+    tema: kayitOku("tema", cihazTemasi)
+  }));
+  baglanti.href = adres.href;
+}
+
+// Önceki sayfadan gelen kayıtları saklar, sonra adresi eski hâline getirir
+function gelenKayitlariSakla() {
+  const adres = new URL(location.href);
+  const metin = adres.searchParams.get("kayit");
+
+  if (metin === null) {
+    return;
+  }
+
+  try {
+    const gelenler = JSON.parse(metin);
+    TASINAN_KAYITLAR.forEach((anahtar) => kayitYaz(anahtar, gelenler[anahtar]));
+  } catch (hata) {
+    console.warn("Önceki sayfanın kayıtları okunamadı");
+  }
+
+  adres.searchParams.delete("kayit");
+  history.replaceState(null, "", adres);
+}
+
+if (location.protocol === "file:") {
+  gelenKayitlariSakla();
+  document.addEventListener("click", baglantiylaTasi);
+}
+
 /* ---------- Koleksiyon ---------- */
 // Koleksiyon, kullanıcının duvarına astığı tablolardır; eser nesnelerinden oluşan bir dizi olarak saklanır. Eserin yalnızca
 // kimliği değil tamamı kaydedilir, Duvarım sayfası API'ye sormadan çizebilsin.
