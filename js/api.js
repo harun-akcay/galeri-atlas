@@ -81,9 +81,9 @@ function kelimeleriAl(yazi) {
 }
 
 // Yağlı boya tabloların listesini getirir. Verilmeyen seçenek listeyi daraltmaz.
-// arama: aranan metin, konu: KONULAR'daki İngilizce kelime, donem: DONEMLER dizisinin bir öğesi
+// arama: aranan metin, konu: KONULAR dizisinin, donem: DONEMLER dizisinin bir öğesi
 // atla: baştan kaç tablonun atlanacağı, adet: en çok kaç tablo geleceği
-async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0, adet = SAYFA_BOYUTU, sureSiniri } = {}) {
+async function eserleriGetir({ arama = "", konu = {}, donem = {}, atla = 0, adet = SAYFA_BOYUTU, sureSiniri } = {}) {
   // URLSearchParams boşluk ve Türkçe harfleri adrese uygun hale getirir
   const parametreler = new URLSearchParams({
     cc0: 1,
@@ -96,11 +96,13 @@ async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0, adet
     fields: LISTE_ALANLARI
   });
 
-  // API'de konu alanı yok; konu kelimesi aranan metnin yanına eklenir ("monet landscape")
-  const kelimeler = [kelimeleriAl(arama), konu].filter(Boolean).join(" ");
+  if (arama) {
+    parametreler.set("q", kelimeleriAl(arama));
+  }
 
-  if (kelimeler) {
-    parametreler.set("q", kelimeler);
+  // "still OR flower OR vase": tablonun adında bu kelimelerden biri geçsin yeter
+  if (konu.kelimeler) {
+    parametreler.set("title", konu.kelimeler.join(" OR "));
   }
 
   if (donem.ilkYil !== undefined) {

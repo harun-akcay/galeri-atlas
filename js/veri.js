@@ -115,11 +115,45 @@ const DONEMLER = [
   }
 ];
 
-// API'de konu alanı yok. Bu İngilizce kelimeler arama metnine eklenir,
-// API de adında ya da açıklamasında kelime geçen tabloları getirir.
+// API'de konu alanı yok. Bir konunun tabloları adlarından bulunur:
+// adında bu İngilizce kelimelerden en az biri geçenler listelenir.
 const KONULAR = [
-  { deger: "landscape", ad: "Manzara" },
-  { deger: "portrait", ad: "Portre" },
-  { deger: "still life", ad: "Natürmort" },
-  { deger: "saint", ad: "İnanç" }
+  {
+    deger: "manzara",
+    ad: "Manzara",
+    kelimeler: [
+      "landscape", "view", "forest", "woods", "trees", "poplars", "willow", "orchard", "garden", "autumn",
+      "mount", "mountains", "hills", "hillside", "valley", "campagna", "wilderness", "cliffs", "ruins",
+      "castle", "cottage", "windmill", "road", "bridge", "stream", "brook", "banks", "seine", "waterfall",
+      "lake", "pond", "marshes", "coast", "beach", "bay", "dunes", "island", "harbor", "seascape", "tide",
+      "storm", "clouds", "sunset"
+    ]
+  },
+  {
+    deger: "portre",
+    ad: "Portre",
+    kelimeler: [
+      "portrait", "couple", "daughter", "mrs", "madame", "mme", "mlle", "dr", "countess", "duchess",
+      "baron", "senator"
+    ]
+  },
+  {
+    deger: "naturmort",
+    ad: "Natürmort",
+    kelimeler: [
+      "still", "flower", "flowers", "vase", "blossoms", "primrose", "chrysanthemum", "pansy", "fruit",
+      "plums", "leeks", "hare", "table", "memento"
+    ]
+  },
+  {
+    deger: "inanc",
+    ad: "İnanç",
+    // "saint" yok, çünkü Saint-Rémy gibi yerlerin manzaralarını da getiriyor
+    kelimeler: [
+      "christ", "virgin", "madonna", "holy", "annunciation", "visitation", "nativity", "adoration",
+      "baptist", "crucifixion", "calvary", "pieta", "lazarus", "emmaus", "assumption", "immaculate",
+      "trinity", "angel", "martyrdom", "repentant", "magdalen", "jerome", "sebastian", "salome",
+      "adam", "noah", "abraham", "isaac", "samson", "tobit", "prophets", "samaritan"
+    ]
+  }
 ];

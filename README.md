@@ -29,7 +29,7 @@ Kurulum gerekmez, `index.html` dosyasına çift tıklamak yeterlidir. Tablolar A
 [Cleveland Museum of Art Open Access API](https://openaccess-api.clevelandart.org/): herkese açık ve ücretsizdir, anahtar gerektirmez. İstekler `js/api.js` dosyasındadır.
 
 - **Liste:** yalnızca kamu malı (`cc0`), görseli olan yağlı boya tablolar istenir. Arama, dönem ve sayfalama adres parametreleriyle yapılır.
-- **Konu filtresi:** API'de konu alanı olmadığı için seçilen konunun İngilizcesi arama metnine eklenir. Bu yüzden sonuçlar arasında başka konular da çıkabilir.
+- **Konu filtresi:** API'de konu alanı olmadığı için her konunun İngilizce kelimeleri (natürmort için still, flowers, vase gibi) tabloların adında aranır. Kelimeler `js/veri.js` dosyasındadır. Konusu uyduğu halde adında bu kelimeler geçmeyen tablolar listeye girmez.
 - **Hata durumu:** 15 saniyede yanıt gelmezse istek bırakılır, ekranda hata mesajı ve "Tekrar dene" düğmesi görünür.
 - **Müzenin sunucusu kapalıysa:** `js/yedek.js` dosyasında kayıtlı 45 tablo kullanılır. Ana sayfadaki duvar hemen kurulur, 3 saniyede gelmeyen tablo kayıtlı bilgisiyle asılır. Liste, arama ve filtreler bu 45 tabloyla çalışır, bu tabloların detay sayfaları da açılır.
 
@@ -53,12 +53,12 @@ Duvara asılan tablolar, yerleri, duvar rengi, çerçeve, son arama ve tema terc
 | Mobil menü | Düğme [`index.html:27`](index.html#L27), açıp kapatan kod [`js/ortak.js:158`](js/ortak.js#L158) |
 | Geçiş ve animasyon | Geçişler [`css/style.css:1941`](css/style.css#L1941), bilete basılan damga [`css/style.css:1680`](css/style.css#L1680), azaltılmış hareket tercihi [`css/style.css:2121`](css/style.css#L2121) |
 | `:hover` ve `:focus` | Hover [`css/style.css:1989`](css/style.css#L1989), klavye odağı [`css/style.css:1958`](css/style.css#L1958), form alanının odağı [`css/style.css:2103`](css/style.css#L2103) |
-| Harici JavaScript, `addEventListener` ile en az 3 olay türü | `click` [`js/ortak.js:141`](js/ortak.js#L141), `submit` [`js/galeri.js:370`](js/galeri.js#L370), `change` [`js/galeri.js:377`](js/galeri.js#L377), `input` [`js/form.js:212`](js/form.js#L212), `keydown` [`js/ortak.js:151`](js/ortak.js#L151), `pointerdown` [`js/duvarim.js:398`](js/duvarim.js#L398) |
+| Harici JavaScript, `addEventListener` ile en az 3 olay türü | `click` [`js/ortak.js:141`](js/ortak.js#L141), `submit` [`js/galeri.js:378`](js/galeri.js#L378), `change` [`js/galeri.js:385`](js/galeri.js#L385), `input` [`js/form.js:212`](js/form.js#L212), `keydown` [`js/ortak.js:151`](js/ortak.js#L151), `pointerdown` [`js/duvarim.js:398`](js/duvarim.js#L398) |
 | Diziden `createElement` ile içerik üretme | Öğe oluşturan yardımcı [`js/kart.js:6`](js/kart.js#L6), tablo kartı [`js/kart.js:134`](js/kart.js#L134), sabit veri dizisi [`js/veri.js:6`](js/veri.js#L6) |
-| Arama ve filtreleme | Arama ve filtre olayları [`js/galeri.js:370`](js/galeri.js#L370), API isteği [`js/api.js:86`](js/api.js#L86), ressam filtresi [`js/koleksiyon.js:42`](js/koleksiyon.js#L42) |
+| Arama ve filtreleme | Arama ve filtre olayları [`js/galeri.js:378`](js/galeri.js#L378), API isteği [`js/api.js:86`](js/api.js#L86), ressam filtresi [`js/koleksiyon.js:42`](js/koleksiyon.js#L42), konuların kelimeleri [`js/veri.js:120`](js/veri.js#L120) |
 | `classList` kullanımı | Koyu tema [`js/ortak.js:133`](js/ortak.js#L133), asılı tablo düğmesi [`js/kart.js:88`](js/kart.js#L88) |
-| `fetch` ile `async/await` | [`js/api.js:16`](js/api.js#L16), galeriyi yükleyen kod [`js/galeri.js:253`](js/galeri.js#L253) |
-| Yükleniyor ve hata durumları | Yükleniyor [`js/galeri.js:84`](js/galeri.js#L84), hata ve "Tekrar dene" [`js/galeri.js:178`](js/galeri.js#L178), API kapalıyken kullanılan kayıtlı tablolar [`js/api.js:162`](js/api.js#L162) |
+| `fetch` ile `async/await` | [`js/api.js:16`](js/api.js#L16), galeriyi yükleyen kod [`js/galeri.js:261`](js/galeri.js#L261) |
+| Yükleniyor ve hata durumları | Yükleniyor [`js/galeri.js:84`](js/galeri.js#L84), hata ve "Tekrar dene" [`js/galeri.js:182`](js/galeri.js#L182), API kapalıyken kullanılan kayıtlı tablolar [`js/api.js:164`](js/api.js#L164) |
 | `localStorage` | Okuma [`js/ortak.js:5`](js/ortak.js#L5), yazma [`js/ortak.js:16`](js/ortak.js#L16), duvarın düzeni [`js/duvarim.js:33`](js/duvarim.js#L33) |
 | Form doğrulama | Kurallar [`js/form.js:29`](js/form.js#L29), hatayı alanın altına yazma [`js/form.js:79`](js/form.js#L79), `preventDefault` [`js/form.js:187`](js/form.js#L187), başarı mesajı [`js/form.js:164`](js/form.js#L164) |
 | Güvenli yazdırma | API'den ve kullanıcıdan gelen yazılar yalnızca `textContent` ile yazılır: [`js/kart.js:14`](js/kart.js#L14). `innerHTML` hiç kullanılmadı. |

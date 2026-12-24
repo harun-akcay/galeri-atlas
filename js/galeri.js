@@ -156,13 +156,15 @@ function sadeYazi(yazi) {
   return yazi.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-// Kayıtlı 45 tablodan aramaya ve döneme uyanlar. Konu yalnızca API'de
-// aranabildiği için konu seçiliyken boş döner.
-function kayitlilardanSec() {
-  if (konuFiltresi.value) {
-    return [];
-  }
+// Tablonun adında konunun kelimelerinden biri geçiyor mu? Konu seçilmediyse her tablo uyar.
+function konuyaUyarMi(tablo, konu) {
+  const adKelimeleri = sadeYazi(tablo.ad).split(/[^a-z]+/);
 
+  return !konu || konu.kelimeler.some((kelime) => adKelimeleri.includes(kelime));
+}
+
+// Kayıtlı 45 tablodan aramaya, konuya ve döneme uyanlar
+function kayitlilardanSec() {
   const kelimeler = sadeYazi(aramaMetni).split(/\s+/);
   const { ilkYil = -Infinity, sonYil = Infinity } = seciliDonem() || {};
 
@@ -170,7 +172,9 @@ function kayitlilardanSec() {
     const yazi = sadeYazi(tablo.ad + " " + tablo.sanatci);
     const yil = tablo.baslangicYili;
 
-    return kelimeler.every((kelime) => yazi.includes(kelime)) && yil >= ilkYil && yil <= sonYil;
+    return kelimeler.every((kelime) => yazi.includes(kelime))
+      && konuyaUyarMi(tablo, seciliKonu())
+      && yil >= ilkYil && yil <= sonYil;
   });
 }
 
@@ -183,6 +187,10 @@ function hataGoster() {
   eserleriGoster();
 }
 
+function seciliKonu() {
+  return KONULAR.find((konu) => konu.deger === konuFiltresi.value);
+}
+
 function seciliDonem() {
   return DONEMLER.find((donem) => donem.deger === donemFiltresi.value);
 }
@@ -191,7 +199,7 @@ function seciliDonem() {
 function eserleriIste(atla, adet) {
   return eserleriGetir({
     arama: aramaMetni,
-    konu: konuFiltresi.value,
+    konu: seciliKonu(),
     donem: seciliDonem(),
     atla: atla,
     adet: adet
