@@ -11,9 +11,6 @@ const oynatDugmesi = document.getElementById("oynat");
 // Tabloların gelmesi en çok bu kadar beklenir (milisaniye)
 const DUVAR_BEKLEMESI = 6000;
 
-// Bundan kısa iki komşu tablo üst üste asılır (santimetre)
-const KISA_TABLO = 78;
-
 // Her dönemin sonunda duran ziyaretçiler, img klasöründeki siluetlerin adları
 const ZIYARETCILER = [
   ["kadin"],
@@ -68,31 +65,6 @@ function tabloOlustur(tablo, cerceve) {
   baglanti.append(gorselOlustur(tablo), etiket);
   pencereyeBagla(baglanti, tablo, baglanti);
   return baglanti;
-}
-
-// İki tablo üst üste asılabilir mi? İkisi de kısa ve enleri birbirine yakın olmalı.
-function ustUsteOlurMu(ust, alt) {
-  const kisalar = ust.boy < KISA_TABLO && alt.boy < KISA_TABLO;
-  const enFarki = Math.max(ust.en, alt.en) / Math.min(ust.en, alt.en);
-
-  return kisalar && enFarki < 1.9;
-}
-
-// Tabloları sütunlara ayırır: [[büyük], [küçük, küçük], …]
-function sutunlaraAyir(tablolar) {
-  const sutunlar = [];
-
-  tablolar.forEach((tablo) => {
-    const sonSutun = sutunlar.at(-1);
-
-    if (sonSutun?.length === 1 && ustUsteOlurMu(sonSutun[0], tablo)) {
-      sonSutun.push(tablo);
-    } else {
-      sutunlar.push([tablo]);
-    }
-  });
-
-  return sutunlar;
 }
 
 // Dönemin başında duran ad ve kısa açıklama

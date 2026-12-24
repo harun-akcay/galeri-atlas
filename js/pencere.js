@@ -1,5 +1,5 @@
 // Tablo penceresi: tıklanan tablo durduğu yerden büyüyerek açılır.
-// Pencerenin HTML'i index.html'in sonundaki <dialog> öğesinde.
+// Pencerenin HTML'i index.html'in ve koleksiyon.html'in sonundaki <dialog> öğesinde.
 
 const pencere = document.getElementById("pencere");
 const pencereDuvari = document.getElementById("pencere-duvari");
@@ -174,8 +174,6 @@ function pencereyiAc(tablo, acan, gorsel) {
 function pencereyiBitir() {
   pencere.close();
   acildigiYer.odak.focus({ preventScroll: true });
-  // Pencerede eklenen tablonun karttaki düğmesi de değişsin
-  butunDugmeleriGuncelle();
 }
 
 function pencereyiKapat() {

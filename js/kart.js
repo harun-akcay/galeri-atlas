@@ -94,7 +94,7 @@ function etiketOlustur(eser) {
   return etiket;
 }
 
-/* ---------- Koleksiyon düğmesi ---------- */
+/* ---------- "Duvarıma as" düğmesi ---------- */
 // Karttaki çerçevesiz düğme: solda simge, yanında yazı
 function kartDugmesiOlustur(cizgi, yazi) {
   const dugme = ogeOlustur("button");
@@ -110,10 +110,9 @@ function koleksiyonDugmesiniGuncelle(dugme) {
   const ekli = koleksiyondaMi(Number(dugme.dataset.eserId));
   const yazi = dugme.querySelector("span") || dugme;
 
-  yazi.textContent = ekli ? "Koleksiyona eklendi" : "Koleksiyona ekle";
+  yazi.textContent = ekli ? "Duvarımdan indir" : "Duvarıma as";
   dugme.querySelector("path")?.setAttribute("d", ekli ? ONAY_SIMGESI : ARTI_SIMGESI);
-  dugme.setAttribute("aria-pressed", String(ekli));
-  dugme.title = ekli ? "Çıkarmak için tekrar bas" : "";
+  dugme.classList.toggle("asili", ekli);
   dugme.classList.remove("kaydedilemedi");
 }
 
@@ -139,15 +138,12 @@ function butunDugmeleriGuncelle() {
   document.querySelectorAll("[data-eser-id]").forEach(koleksiyonDugmesiniGuncelle);
 }
 
-// Koleksiyon başka sekmede ya da detay sayfasında değişmiş olabilir:
-// storage diğer sekmeden, pageshow tarayıcının geri tuşundan sonra çalışır
-window.addEventListener("storage", butunDugmeleriGuncelle);
-window.addEventListener("pageshow", butunDugmeleriGuncelle);
+document.addEventListener("koleksiyon-degisti", butunDugmeleriGuncelle);
 
 /* ---------- Kart ---------- */
-// Galeri kartındaki düğme eseri koleksiyona ekler
+// Galeri kartındaki düğme tabloyu duvara asar
 function eklemeDugmesiOlustur(eser) {
-  const dugme = kartDugmesiOlustur(ARTI_SIMGESI, "Koleksiyona ekle");
+  const dugme = kartDugmesiOlustur(ARTI_SIMGESI, "Duvarıma as");
   koleksiyonDugmesiniBagla(dugme, eser);
 
   return dugme;
@@ -211,4 +207,35 @@ function iskeletOlustur(oran) {
   );
 
   return kart;
+}
+
+/* ---------- Duvara dizme ---------- */
+// Galerideki duvar da Duvarım sayfası da tabloları bu sütunlarla dizer
+
+// Bundan kısa iki komşu tablo üst üste asılır (santimetre)
+const KISA_TABLO = 78;
+
+// İki tablo üst üste asılabilir mi? İkisi de kısa ve enleri birbirine yakın olmalı.
+function ustUsteOlurMu(ust, alt) {
+  const kisalar = ust.boy < KISA_TABLO && alt.boy < KISA_TABLO;
+  const enFarki = Math.max(ust.en, alt.en) / Math.min(ust.en, alt.en);
+
+  return kisalar && enFarki < 1.9;
+}
+
+// Tabloları sütunlara ayırır: [[büyük], [küçük, küçük], …]
+function sutunlaraAyir(tablolar) {
+  const sutunlar = [];
+
+  tablolar.forEach((tablo) => {
+    const sonSutun = sutunlar.at(-1);
+
+    if (sonSutun?.length === 1 && ustUsteOlurMu(sonSutun[0], tablo)) {
+      sonSutun.push(tablo);
+    } else {
+      sutunlar.push([tablo]);
+    }
+  });
+
+  return sutunlar;
 }

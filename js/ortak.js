@@ -22,8 +22,8 @@ function kayitYaz(anahtar, deger) {
 }
 
 /* ---------- Koleksiyon ---------- */
-// Koleksiyon, eser nesnelerinden oluşan bir dizi olarak saklanır. Eserin yalnızca
-// kimliği değil tamamı kaydedilir, Koleksiyonum sayfası API'ye sormadan çizebilsin.
+// Koleksiyon, kullanıcının duvarına astığı tablolardır; eser nesnelerinden oluşan bir dizi olarak saklanır. Eserin yalnızca
+// kimliği değil tamamı kaydedilir, Duvarım sayfası API'ye sormadan çizebilsin.
 function koleksiyonuOku() {
   const kayit = kayitOku("koleksiyon", []);
   // Sitede artık yalnızca tablolar var; eskiden eklenmiş heykel, baskı gibi eserler atlanır
@@ -42,7 +42,35 @@ function koleksiyonuDegistir(eser) {
     : [...koleksiyon, eser];
 
   kayitYaz("koleksiyon", yeniKoleksiyon);
+  koleksiyonDegisti();
 }
+
+// Koleksiyonu gösteren her yer (menüdeki sayı, düğmeler, duvar) bu olayı dinler
+function koleksiyonDegisti() {
+  document.dispatchEvent(new Event("koleksiyon-degisti"));
+}
+
+// Koleksiyon başka sekmede değişti
+window.addEventListener("storage", koleksiyonDegisti);
+
+// Sayfa geri tuşuyla, tarayıcının belleğinden açıldı; bu arada değişmiş olabilir
+window.addEventListener("pageshow", (olay) => {
+  if (olay.persisted) {
+    koleksiyonDegisti();
+  }
+});
+
+// Menüde "Duvarım" yazısının yanında asılı tablo sayısı durur
+function duvarSayisiniGuncelle() {
+  const sayi = koleksiyonuOku().length;
+  const kutu = document.getElementById("duvar-sayisi");
+
+  kutu.textContent = sayi;
+  kutu.hidden = sayi === 0;
+}
+
+document.addEventListener("koleksiyon-degisti", duvarSayisiniGuncelle);
+duvarSayisiniGuncelle();
 
 /* ---------- Koyu tema ---------- */
 const temaDugmesi = document.getElementById("tema-dugmesi");

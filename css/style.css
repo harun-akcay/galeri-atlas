@@ -1070,7 +1070,7 @@ label {
   font-size: 0.875rem;
 }
 
-/* Yuvarlak koleksiyon düğmesi: artı, eklenince içi dolu onay işareti */
+/* Yuvarlak "Duvarıma as" düğmesi: artı, asılınca içi dolu onay işareti */
 .sergi-karti button {
   display: grid;
   flex: none;
@@ -1082,7 +1082,7 @@ label {
   color: var(--metin);
 }
 
-.sergi-karti button[aria-pressed="true"] {
+.sergi-karti button.asili {
   border-color: var(--vurgu);
   background-color: var(--vurgu);
   color: var(--vurgu-uzeri);
@@ -1199,9 +1199,8 @@ label {
   margin: var(--bosluk-xl) auto 0;
 }
 
-/* ---------- 8. Duvar renginde bölümler: eser detayı ve koleksiyon ---------- */
-.eser-detay,
-.koleksiyon {
+/* ---------- 8. Duvar renginde bölüm: eser detayı ---------- */
+.eser-detay {
   /* Duvarın üzerinde soluk yazılar açık tonda olsun */
   --soluk: var(--duvar-soluk);
   margin-top: var(--bosluk-l);
@@ -1218,8 +1217,7 @@ main > .eser-detay:first-child {
 /* Yeşil düğme yeşil duvarda kaybolmasın */
 .koleksiyon-dugmesi,
 .eser-secenekleri .dugme,
-.eser-secenekleri button,
-.bos-koleksiyon .dugme {
+.eser-secenekleri button {
   border-color: var(--duvar-uzeri);
   background-color: var(--duvar-uzeri);
   color: var(--duvar);
@@ -1302,8 +1300,93 @@ main > .eser-detay:first-child {
   overflow-wrap: anywhere;
 }
 
-/* ---------- 10. Koleksiyonum ---------- */
-/* Koleksiyondaki eserler duvara ahşap çerçeveyle asılır */
+/* ---------- 10. Duvarım ---------- */
+/* --m: 1 metrenin ekrandaki karşılığı. Telefonda 4,5 metre, tablette 6 metre,
+   bilgisayarda 8 metre duvar görünür. */
+.duvarim {
+  --m: calc(100vw / 4.5);
+  --parke-boyu: calc(var(--m) * 0.4);
+  margin-top: var(--bosluk-l);
+  padding: 0;
+}
+
+.oda {
+  overflow-x: auto;
+  overflow-y: hidden;
+  background-color: var(--duvar);
+}
+
+.oda:focus-visible {
+  outline-offset: -3px;
+}
+
+/* --duvar-eni ve --duvar-boyu metre olarak JavaScript'ten gelir */
+.duvar-yuzeyi {
+  position: relative;
+  width: calc(var(--m) * var(--duvar-eni, 1));
+  min-width: 100%;
+  height: calc(var(--m) * var(--duvar-boyu, 3) + var(--parke-boyu));
+  /* Tavana doğru gölge ve duvarın ortasına vuran ışık */
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.3), transparent 24%),
+    radial-gradient(ellipse 60% 60% at 50% 42%, rgba(255, 240, 205, 0.2), transparent);
+}
+
+/* Parke ve süpürgelik */
+.duvar-yuzeyi::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--parke-boyu);
+  border-top: 9px solid color-mix(in srgb, var(--duvar), #000 35%);
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.35), transparent 40%),
+    repeating-linear-gradient(90deg, transparent 0 118px, rgba(30, 16, 6, 0.5) 118px 120px),
+    var(--parke);
+}
+
+.duvar-kisisi {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--parke-boyu) * 0.4);
+  left: calc(var(--m) * 0.35);
+  width: auto;
+  max-width: none;
+  height: calc(var(--m) * 1.7);
+}
+
+/* --x soldan, --y yerden tablonun ortasına kadar */
+.duvarim .tablo {
+  position: absolute;
+  bottom: calc(var(--parke-boyu) + var(--m) * (var(--y) - var(--boy) / 2));
+  left: calc(var(--m) * (var(--x) - var(--en) / 2));
+}
+
+.duvar-notu {
+  margin: var(--bosluk-s) 0 0;
+  padding: 0 var(--yan-bosluk);
+}
+
+.duvar-notu:empty {
+  display: none;
+}
+
+/* Menüdeki "Duvarım" yazısının yanında asılı tablo sayısı */
+.duvar-sayisi {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 0.75rem;
+  background-color: var(--cerceve-pirinc);
+  color: #1A1207;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Listedeki tablolar da ahşap çerçeveli */
 .koleksiyon .paspartu {
   border: 6px solid var(--cerceve-ahsap);
 }
@@ -1318,7 +1401,7 @@ main > .eser-detay:first-child {
   align-items: center;
   gap: var(--bosluk-s);
   padding: var(--bosluk-xl) var(--bosluk-m);
-  border: 1px solid var(--duvar-soluk);
+  border: 1px solid var(--cizgi);
   text-align: center;
 }
 
@@ -1507,6 +1590,10 @@ main > .eser-detay:first-child {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .duvarim {
+    --m: calc(100vw / 6);
+  }
+
   .arama-formu input {
     flex: 0 1 28rem;
   }
@@ -1527,8 +1614,11 @@ main > .eser-detay:first-child {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .eser-detay,
-  .koleksiyon {
+  .duvarim {
+    --m: min(11rem, 100vw / 8.2);
+  }
+
+  .eser-detay {
     padding-block: var(--bosluk-xl);
   }
 
@@ -1589,7 +1679,7 @@ textarea,
 
 /* Yeşil duvarda yeşil halka görünmez, açık renk kullanılır */
 .eser-detay,
-.koleksiyon,
+.duvarim,
 .ana-menu {
   --odak: var(--duvar-uzeri);
 }
@@ -1609,8 +1699,7 @@ textarea,
 
   .koleksiyon-dugmesi:hover,
   .eser-secenekleri .dugme:hover,
-  .eser-secenekleri button:hover,
-  .bos-koleksiyon .dugme:hover {
+  .eser-secenekleri button:hover {
     border-color: var(--duvar-soluk);
     background-color: var(--duvar-soluk);
   }
@@ -1653,7 +1742,7 @@ textarea,
     box-shadow: inset 0 0 0 1px currentColor;
   }
 
-  .sergi-karti button[aria-pressed="true"]:hover {
+  .sergi-karti button.asili:hover {
     background-color: var(--vurgu-hover);
   }
 

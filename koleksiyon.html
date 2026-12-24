@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Galeri Atlas'ta koleksiyonuna eklediğin tablolar.">
-  <title>Koleksiyonum | Galeri Atlas</title>
+  <meta name="description" content="Galeri Atlas'ta kendi duvarına astığın tablolar, gerçek boyutlarıyla.">
+  <title>Duvarım | Galeri Atlas</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/ortak.js" defer></script>
   <script src="js/api.js" defer></script>
+  <script src="js/veri.js" defer></script>
+  <script src="js/yedek.js" defer></script>
   <script src="js/kart.js" defer></script>
+  <script src="js/pencere.js" defer></script>
   <script src="js/koleksiyon.js" defer></script>
 </head>
 <body>
@@ -29,7 +32,7 @@
     <nav id="ana-menu" class="ana-menu" aria-label="Ana menü">
       <ul>
         <li><a href="index.html">Galeri</a></li>
-        <li><a href="koleksiyon.html" aria-current="page">Koleksiyonum</a></li>
+        <li><a href="koleksiyon.html" aria-current="page">Duvarım <span id="duvar-sayisi" class="duvar-sayisi" hidden></span></a></li>
         <li><a href="ziyaret.html">Ziyaret Planla</a></li>
       </ul>
     </nav>
@@ -44,12 +47,24 @@
 
   <main>
     <section class="giris" aria-labelledby="sayfa-basligi">
-      <h1 id="sayfa-basligi">Koleksiyonum</h1>
-      <p>Galeride beğenip koleksiyonuna eklediğin tablolar.</p>
+      <h1 id="sayfa-basligi">Duvarım</h1>
+      <p>Astığın tablolar gerçek boyutlarıyla burada. Yanlarındaki kişi 170 cm.</p>
+    </section>
+
+    <section class="duvarim" aria-label="Senin duvarın">
+      <!-- Tablolar çoksa duvar uzar ve yana kayar -->
+      <div id="oda" class="oda" role="group" aria-label="Yana kayan duvar" tabindex="0">
+        <div id="duvar-yuzeyi" class="duvar-yuzeyi">
+          <img id="duvar-kisisi" class="duvar-kisisi" src="img/adam.svg" alt="170 cm boyunda bir kişi">
+          <!-- Tablolar JavaScript ile asılacak -->
+          <div id="asili-tablolar"></div>
+        </div>
+      </div>
+      <p id="duvar-notu" class="duvar-notu" role="status"></p>
     </section>
 
     <section class="koleksiyon" aria-labelledby="koleksiyon-basligi">
-      <h2 id="koleksiyon-basligi" tabindex="-1">Eklediğin tablolar</h2>
+      <h2 id="koleksiyon-basligi" tabindex="-1">Duvarındaki tablolar</h2>
 
       <div id="koleksiyon-filtreleri" class="filtreler" hidden>
         <div class="filtre">
@@ -60,10 +75,10 @@
         </div>
       </div>
 
-      <!-- Tablo sayısı ve çıkarılan tablonun adı -->
+      <!-- Tablo sayısı ve indirilen tablonun adı -->
       <p id="durum-mesaji" class="durum-mesaji" role="status"></p>
 
-      <!-- Koleksiyon boşken görünür -->
+      <!-- Duvar boşken görünür -->
       <div id="bos-koleksiyon" class="bos-koleksiyon">
         <p>Duvarın henüz boş</p>
         <a href="index.html#arama" class="dugme">Tablo ara</a>
@@ -77,5 +92,41 @@
   <footer class="alt-bolum">
     <p>Tablo bilgileri <a href="https://openaccess-api.clevelandart.org/">Cleveland Museum of Art API</a>'sinden alınmıştır; bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.</p>
   </footer>
+
+  <!-- Tablo penceresi, içini js/pencere.js doldurur -->
+  <dialog id="pencere" class="pencere" aria-labelledby="pencere-adi">
+    <button type="button" id="pencere-kapat" class="pencere-kapat">
+      <svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      Kapat
+    </button>
+
+    <div id="pencere-duvari" class="pencere-duvari">
+      <button type="button" id="pencere-gorseli" class="pencere-gorseli" aria-label="Tabloyu yakınlaştır" aria-pressed="false"></button>
+    </div>
+
+    <div id="pencere-bilgisi" class="pencere-bilgisi">
+      <h2 id="pencere-adi"></h2>
+      <p id="pencere-ressami"></p>
+      <p id="pencere-yili"></p>
+      <div id="pencere-dugmeleri" class="pencere-dugmeleri">
+        <a id="pencere-kunyesi" class="dugme" href="eser.html">Bütün künyesi</a>
+      </div>
+
+      <!-- Tablonun ölçüsü bilinmiyorsa gizlenir -->
+      <figure id="gercek-boy" class="gercek-boy">
+        <div class="boy-sahnesi" aria-hidden="true">
+          <div id="boy-tablosu" class="boy-tablosu"></div>
+          <img class="boy-kisisi" src="img/adam.svg" alt="170 cm boyunda bir kişi">
+        </div>
+        <figcaption id="boy-yazisi"></figcaption>
+      </figure>
+
+      <section id="ayni-yillar" aria-labelledby="ayni-yillar-basligi">
+        <h3 id="ayni-yillar-basligi">Aynı yıllarda</h3>
+        <p id="ayni-yillar-durumu" role="status"></p>
+        <div id="ayni-yillar-listesi" class="ayni-yillar-listesi"></div>
+      </section>
+    </div>
+  </dialog>
 </body>
 </html>
