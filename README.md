@@ -5,7 +5,7 @@
 
 ## Sitenin amacı
 
-Galeri Atlas, CEN303 Web Mobil Programlama dersinin final projesi olarak hazırlanan bir sanal sanat galerisidir. Cleveland Sanat Müzesi'nin (Cleveland Museum of Art) kamu malı yağlı boya tablolarını gösterir. Ziyaretçi tabloları arayabilir, konuya ve döneme göre süzebilir, beğendiklerini kendi koleksiyonuna ekleyebilir.
+Galeri Atlas, CEN303 Web Mobil Programlama dersinin final projesi olarak hazırlanan bir sanal sanat galerisidir. Cleveland Sanat Müzesi'nin (Cleveland Museum of Art) kamu malı yağlı boya tablolarını gösterir. Ziyaretçi tabloları arayabilir, konuya ve döneme göre süzebilir, beğendiklerini gerçek boyutlarıyla kendi duvarına asabilir.
 
 Yalnızca HTML, CSS ve JavaScript ile yazıldı, framework veya kütüphane kullanılmadı. Bu site müzeyle bağlantılı değildir, bir öğrenci projesidir.
 
@@ -13,12 +13,12 @@ Yalnızca HTML, CSS ve JavaScript ile yazıldı, framework veya kütüphane kull
 
 | Sayfa | Dosya | İçerik |
 | --- | --- | --- |
-| Galeri | `index.html` | Giriş duvarı, arama, konu ve dönem filtresi, sıralama ve bütün tablolar |
-| Tablo Detayı | `eser.html` | Seçilen tablonun büyük görseli ve künyesi |
-| Koleksiyonum | `koleksiyon.html` | Beğenilen tablolar ve ressam filtresi |
-| Ziyaret Planla | `ziyaret.html` | Sanal galeri turu talep formu |
+| Galeri | `index.html` | Yana kayan beş yüzyıllık duvar (45 tablo, gerçek boyutlarıyla), arama, konu ve dönem filtresi, sıralama ve bütün tablolar |
+| Tablo Detayı | `eser.html` | Seçilen tablonun büyük görseli, künyesi ve aynı yıllarda yapılmış tablolar |
+| Duvarım | `koleksiyon.html` | Seçilen tabloların asıldığı duvar: sürükleyerek yerleştirme, duvar rengi, çerçeve; altında liste ve ressam filtresi. Tablolar sığmazsa duvar uzaklaşır, daha da çoksa yana kayar. Duvar boşken örnek bir duvar asılabilir |
+| Ziyaret Planla | `ziyaret.html` | Sanal galeri turu talep formu ve form doldukça değişen bilet |
 
-Dört sayfada da aynı menü, koyu tema düğmesi ve telefonda açılıp kapanan menü vardır.
+Dört sayfada da aynı menü, koyu tema düğmesi ve telefonda açılıp kapanan menü vardır. Galeri ve Duvarım sayfalarında tabloya tıklayınca tablo büyüyerek bir pencerede açılır. Pencerede tablo 170 cm boyunda bir kişinin yanında görünür, altında aynı yıllarda yapılmış tablolar durur.
 
 ## Siteyi bilgisayarda açmak
 
@@ -31,20 +31,67 @@ Kurulum gerekmez, `index.html` dosyasına çift tıklamak yeterlidir. Tablolar A
 - **Liste:** yalnızca kamu malı (`cc0`), görseli olan yağlı boya tablolar istenir. Arama, dönem ve sayfalama adres parametreleriyle yapılır.
 - **Konu filtresi:** API'de konu alanı olmadığı için seçilen konunun İngilizcesi arama metnine eklenir. Bu yüzden sonuçlar arasında başka konular da çıkabilir.
 - **Hata durumu:** 15 saniyede yanıt gelmezse istek bırakılır, ekranda hata mesajı ve "Tekrar dene" düğmesi görünür.
+- **Müzenin sunucusu kapalıysa:** `js/yedek.js` dosyasında kayıtlı 45 tablo kullanılır. Ana sayfadaki duvar hemen kurulur, 3 saniyede gelmeyen tablo kayıtlı bilgisiyle asılır. Liste, arama ve filtreler bu 45 tabloyla çalışır, bu tabloların detay sayfaları da açılır.
 
-Tablo adları ve bilgileri müzeden İngilizce gelir.
+Müzeden İngilizce gelen uyruk, teknik ve bölüm bilgileri `js/ceviri.js` ile Türkçe gösterilir, nadir görülen birkaç teknik İngilizce kalır. Tablo adları özgün dilinde bırakıldı.
 
 ## Tarayıcıda saklanan bilgiler
 
-Koleksiyon, son arama ve tema tercihi `localStorage` içinde, yalnızca kullanıcının kendi tarayıcısında saklanır. Ziyaret formu hiçbir yere gönderilmez.
+Duvara asılan tablolar, yerleri, duvar rengi, çerçeve, son arama ve tema tercihi `localStorage` içinde, yalnızca kullanıcının kendi tarayıcısında saklanır. Ziyaret formu hiçbir yere gönderilmez.
 
 ## Gereksinimlerin karşılandığı yerler
 
-Kod tamamlandığında dosya ve satır numaralarıyla eklenecek.
+| Gereksinim | Dosya ve satır |
+| --- | --- |
+| Ortak menülü en az 3 sayfa | Dört sayfada aynı menü: [`index.html:34`](index.html#L34), [`eser.html:31`](eser.html#L31), [`koleksiyon.html:34`](koleksiyon.html#L34), [`ziyaret.html:29`](ziyaret.html#L29) |
+| Semantik etiketler | `header` [`index.html:21`](index.html#L21), `nav` [`index.html:34`](index.html#L34), `main` [`index.html:50`](index.html#L50), `section` [`index.html:51`](index.html#L51), `footer` [`index.html:139`](index.html#L139), `article` [`eser.html:50`](eser.html#L50) ve [`ziyaret.html:101`](ziyaret.html#L101) |
+| Tek harici CSS dosyası | `css/style.css`, bağlandığı yer: [`index.html:9`](index.html#L9) |
+| `:root` değişkenleri | [`css/style.css:5`](css/style.css#L5), koyu temanın renkleri [`css/style.css:66`](css/style.css#L66) |
+| Flexbox | Üst bölüm ve menü [`css/style.css:207`](css/style.css#L207), yana kayan duvar [`css/style.css:371`](css/style.css#L371), filtreler [`css/style.css:915`](css/style.css#L915), tablo kartları [`css/style.css:1000`](css/style.css#L1000) |
+| CSS Grid | Alt bölüm [`css/style.css:316`](css/style.css#L316), tablo penceresi [`css/style.css:732`](css/style.css#L732), form ve bilet [`css/style.css:1542`](css/style.css#L1542) |
+| En az 2 kırılma noktası | 599px ve altı [`css/style.css:1717`](css/style.css#L1717), 600px [`css/style.css:1787`](css/style.css#L1787), 1024px [`css/style.css:1872`](css/style.css#L1872) |
+| Mobil menü | Düğme [`index.html:27`](index.html#L27), açıp kapatan kod [`js/ortak.js:158`](js/ortak.js#L158) |
+| Geçiş ve animasyon | Geçişler [`css/style.css:1943`](css/style.css#L1943), bilete basılan damga [`css/style.css:1682`](css/style.css#L1682), azaltılmış hareket tercihi [`css/style.css:2116`](css/style.css#L2116) |
+| `:hover` ve `:focus` | Hover [`css/style.css:1991`](css/style.css#L1991), klavye odağı [`css/style.css:1960`](css/style.css#L1960) |
+| Harici JavaScript, `addEventListener` ile en az 3 olay türü | `click` [`js/ortak.js:141`](js/ortak.js#L141), `submit` [`js/galeri.js:370`](js/galeri.js#L370), `change` [`js/galeri.js:377`](js/galeri.js#L377), `input` [`js/form.js:211`](js/form.js#L211), `keydown` [`js/ortak.js:151`](js/ortak.js#L151), `pointerdown` [`js/duvarim.js:398`](js/duvarim.js#L398) |
+| Diziden `createElement` ile içerik üretme | Öğe oluşturan yardımcı [`js/kart.js:6`](js/kart.js#L6), tablo kartı [`js/kart.js:134`](js/kart.js#L134), sabit veri dizisi [`js/veri.js:6`](js/veri.js#L6) |
+| Arama ve filtreleme | Arama ve filtre olayları [`js/galeri.js:370`](js/galeri.js#L370), API isteği [`js/api.js:80`](js/api.js#L80), ressam filtresi [`js/koleksiyon.js:42`](js/koleksiyon.js#L42) |
+| `classList` kullanımı | Koyu tema [`js/ortak.js:133`](js/ortak.js#L133), asılı tablo düğmesi [`js/kart.js:88`](js/kart.js#L88) |
+| `fetch` ile `async/await` | [`js/api.js:16`](js/api.js#L16), galeriyi yükleyen kod [`js/galeri.js:253`](js/galeri.js#L253) |
+| Yükleniyor ve hata durumları | Yükleniyor [`js/galeri.js:84`](js/galeri.js#L84), hata ve "Tekrar dene" [`js/galeri.js:178`](js/galeri.js#L178), API kapalıyken kullanılan kayıtlı tablolar [`js/api.js:156`](js/api.js#L156) |
+| `localStorage` | Okuma [`js/ortak.js:5`](js/ortak.js#L5), yazma [`js/ortak.js:16`](js/ortak.js#L16), duvarın düzeni [`js/duvarim.js:33`](js/duvarim.js#L33) |
+| Form doğrulama | Kurallar [`js/form.js:29`](js/form.js#L29), hatayı alanın altına yazma [`js/form.js:78`](js/form.js#L78), `preventDefault` [`js/form.js:186`](js/form.js#L186), başarı mesajı [`js/form.js:163`](js/form.js#L163) |
+| Güvenli yazdırma | API'den ve kullanıcıdan gelen yazılar yalnızca `textContent` ile yazılır: [`js/kart.js:14`](js/kart.js#L14). `innerHTML` hiç kullanılmadı. |
 
 ## Ekran görüntüleri
 
-Kod tamamlandığında eklenecek.
+**Galeri, beş yüzyıllık duvar**
+
+![Bordo duvarda yapıldıkları sırayla asılı tablolar ve altta dönem düğmeleri](img/ekran/galeri-duvari.jpg)
+
+**Galeri, bütün tablolar**
+
+![Arama kutusu, filtreler ve tablo kartları](img/ekran/butun-tablolar.jpg)
+
+**Tablo penceresi**
+
+![Büyüyen tablo, yanında gerçek boy karşılaştırması ve aynı yıllardan tablolar](img/ekran/tablo-penceresi.jpg)
+
+**Tablo Detayı**
+
+![Tablonun büyük görseli ve künyesi](img/ekran/tablo-detayi.jpg)
+
+**Duvarım**
+
+![Lacivert duvarda pirinç çerçeveli beş tablo ve 170 cm boyunda bir kişi](img/ekran/duvarim.jpg)
+
+**Ziyaret Planla**
+
+![Solda doldurulmuş form, sağda forma göre dolan bilet](img/ekran/ziyaret-bileti.jpg)
+
+**Telefonda Duvarım ve açık menü**
+
+![Telefon genişliğinde açık menü ve duvar](img/ekran/telefon.jpg)
 
 ## Yapay zekâ ve kaynak beyanı
 
@@ -53,7 +100,7 @@ Bu projede yapay zekâ aracı olarak Anthropic'in Claude'u kullanıldı.
 | Aşama | Claude'un yaptığı | Benim yaptığım |
 | --- | --- | --- |
 | Planlama | Sayfa yapısı, iş sırası ve API seçenekleri için öneri hazırladı | Konuyu, API'yi ve planı seçtim |
-| Tasarım | Renk, yazı tipi, yerleşim taslaklarını ve logoyu çizdi | Taslaklar arasından seçim yaptım, değişiklik istedim |
+| Tasarım | Renk, yazı tipi, yerleşim taslaklarını, logoyu ve ziyaretçi siluetlerini çizdi | Taslaklar arasından seçim yaptım, değişiklik istedim |
 | Kod | HTML, CSS ve JavaScript kodunu adım adım yazdı ve denedi | Her adımı inceledim, onayladıktan sonra depoya eklettim |
 | README | Metni yazdı | Okuyup onayladım |
 
