@@ -74,6 +74,12 @@ function eseriSadelestir(kayit) {
   };
 }
 
+// Aranan yazıdan yalnızca kelimeleri alır. Müzenin sunucusu <, > ve = gibi işaretleri
+// görünce aramayı saldırı sanıp geri çeviriyor. Kelime yoksa yazı olduğu gibi kalır.
+function kelimeleriAl(yazi) {
+  return yazi.match(/[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu)?.join(" ") || yazi;
+}
+
 // Yağlı boya tabloların listesini getirir. Verilmeyen seçenek listeyi daraltmaz.
 // arama: aranan metin, konu: KONULAR'daki İngilizce kelime, donem: DONEMLER dizisinin bir öğesi
 // atla: baştan kaç tablonun atlanacağı, adet: en çok kaç tablo geleceği
@@ -91,7 +97,7 @@ async function eserleriGetir({ arama = "", konu = "", donem = {}, atla = 0, adet
   });
 
   // API'de konu alanı yok; konu kelimesi aranan metnin yanına eklenir ("monet landscape")
-  const kelimeler = [arama, konu].filter(Boolean).join(" ");
+  const kelimeler = [kelimeleriAl(arama), konu].filter(Boolean).join(" ");
 
   if (kelimeler) {
     parametreler.set("q", kelimeler);

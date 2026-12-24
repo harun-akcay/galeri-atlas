@@ -32,7 +32,8 @@ const kontroller = {
     const ad = alan.value.trim();
 
     if (!ad) return "Adını ve soyadını yaz.";
-    if (ad.length < 3) return "Ad soyad en az 3 harf olmalı.";
+    // Rakamlar ve işaretler harf sayılmaz: "123" ad olarak kabul edilmez
+    if (ad.replace(/\P{L}/gu, "").length < 3) return "Ad soyad en az 3 harf olmalı.";
     return "";
   },
 
@@ -40,8 +41,8 @@ const kontroller = {
     const eposta = alan.value.trim();
 
     if (!eposta) return "E-posta adresini yaz.";
-    // Boşluksuz bir metin, @, sonra içinde nokta olan bir alan adı
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta)) {
+    // Boşluksuz bir metin, @, sonra parçaları noktayla ayrılmış bir alan adı
+    if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(eposta)) {
       return "Geçerli bir e-posta yaz. Örnek: ad@ornek.com";
     }
     return "";
