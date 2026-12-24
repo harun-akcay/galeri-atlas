@@ -1963,7 +1963,19 @@ textarea {
   outline-offset: 3px;
 }
 
-/* Yeşil duvarda yeşil halka görünmez, açık renk kullanılır */
+/* Halka çerçevenin üstüne binmesin, dışından geçsin */
+.tablo:focus-visible {
+  outline-offset: 16px;
+}
+
+/* Pencere kapanınca odak tabloya döner; dokunarak ya da fareyle gezende halka
+   görünmesin. Yazı alanlarında kalır. Sınıfı js/ortak.js ekler. */
+.dokunarak :focus-visible:not(input, select, textarea) {
+  outline: none;
+}
+
+/* Koyu duvarda yeşil halka görünmez, açık renk kullanılır */
+.karsilama,
 .eser-detay,
 .duvarim,
 .ana-menu {

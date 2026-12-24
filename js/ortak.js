@@ -144,6 +144,12 @@ temaDugmesi.addEventListener("click", () => {
   kayitYaz("tema", yeniTema);
 });
 
+/* ---------- Odak halkası ---------- */
+// Pencere kapanınca odak tıklanan tabloya döner. iPhone bu sırada halkayı
+// dokunarak gezende de gösterir; halka yalnızca klavye kullanılınca görünsün.
+document.addEventListener("pointerdown", () => document.body.classList.add("dokunarak"));
+document.addEventListener("keydown", () => document.body.classList.remove("dokunarak"));
+
 /* ---------- Mobil menü ---------- */
 const menuDugmesi = document.getElementById("menu-dugmesi");
 
