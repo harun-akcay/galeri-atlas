@@ -7,7 +7,7 @@ const SAYFA_BOYUTU = 20;
 const SURE_SINIRI = 15000;
 
 // Yalnızca kullandığımız alanları istiyoruz, böylece yanıt küçük kalıyor
-const LISTE_ALANLARI = "id,title,creators,creation_date,creation_date_earliest,technique,type,culture,dimensions,images";
+const LISTE_ALANLARI = "id,title,creators,creation_date,creation_date_earliest,technique,type,dimensions,images";
 const DETAY_ALANLARI = LISTE_ALANLARI + ",department,measurements";
 
 // Verilen adrese istek atar ve gelen JSON'u döndürür.
@@ -26,11 +26,6 @@ async function veriGetir(adres, sureSiniri = SURE_SINIRI) {
   return yanit.json();
 }
 
-// API "c. 1480" yazar; baştaki c. (circa) "yaklaşık" demektir
-function yiliCevir(yil) {
-  return (yil || "").replace(/^c\.\s*/, "yaklaşık ");
-}
-
 // API ölçüyü metre verir: 0.505 → 50.5 cm. Ölçüsü bilinmeyen tabloda null döner.
 function santimetreyeCevir(metre) {
   return metre ? Math.round(metre * 1000) / 10 : null;
@@ -42,9 +37,9 @@ function oranHesapla(gorsel) {
   return Number.isFinite(oran) && oran > 0 ? oran : null;
 }
 
-// API'nin uzun kaydını sayfalarda kullanacağımız sade nesneye çevirir
+// API'nin uzun kaydını sayfalarda kullanacağımız sade nesneye çevirir,
+// İngilizce bilgileri js/ceviri.js'teki fonksiyonlarla Türkçeleştirir
 function eseriSadelestir(kayit) {
-  const koken = (kayit.culture || []).join(", ");
   // unframed: tablonun çerçevesiz ölçüsü
   const cercevesiz = kayit.dimensions?.unframed;
 
@@ -62,17 +57,14 @@ function eseriSadelestir(kayit) {
   return {
     id: kayit.id,
     ad: kayit.title || "Adsız tablo",
-    // Bazı tabloların ressamı bilinmiyor; onun yerine kökeni yazıyoruz
-    sanatci: sanatci || koken || "Bilinmeyen ressam",
-    // Yukarıdaki yazı gerçek bir ressam adı mı, yoksa yerine yazılan köken mi?
+    sanatci: sanatci || BILINMEYEN_RESSAM,
     sanatciBelli: sanatci !== "",
-    uyruk: uyruk,
+    uyruk: uyruguCevir(uyruk),
     yil: yiliCevir(kayit.creation_date),
     baslangicYili: kayit.creation_date_earliest,
-    teknik: kayit.technique || "",
+    teknik: teknigiCevir(kayit.technique || ""),
     tur: kayit.type || "",
-    koken: koken,
-    bolum: kayit.department || "",
+    bolum: bolumuCevir(kayit.department || ""),
     olcu: kayit.measurements || "",
     // Santimetre olarak en ve boy
     en: santimetreyeCevir(cercevesiz?.width),
@@ -158,7 +150,7 @@ async function eserGetir(id) {
 /* ---------- Kayıtlı tablolar ---------- */
 // Müzenin sunucusu yanıt vermezse js/yedek.js'teki 45 tablo kullanılır
 function yedekleriGetir() {
-  return YEDEK_TABLOLAR.map((kayit) => ({ ...kayit, yil: yiliCevir(kayit.yil) }));
+  return YEDEK_TABLOLAR.map(bilgileriCevir);
 }
 
 function yedekTablo(kimlik) {

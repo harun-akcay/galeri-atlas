@@ -16,17 +16,11 @@ const eserIzgarasi = document.getElementById("eser-izgarasi");
 const ORNEK_TABLOLAR = [125249, 141639, 135336, 143278];
 
 /* ---------- Kart listesi ---------- */
-// Ressamı bilinmeyen tablolarda "sanatci" alanında köken yazar;
-// filtrede bunlar tek seçenekte toplanır
-function sanatciAdi(eser) {
-  return eser.sanatciBelli ? eser.sanatci : "Bilinmeyen ressam";
-}
-
 // Koleksiyondaki ressamları listeye yazar, seçili olan duruyorsa korur
 function sanatcilariListele(eserler) {
   const secili = sanatciFiltresi.value;
   // Set aynı adı bir kez tutar
-  const sanatcilar = [...new Set(eserler.map(sanatciAdi))].sort((a, b) => a.localeCompare(b, "tr"));
+  const sanatcilar = [...new Set(eserler.map((eser) => eser.sanatci))].sort((a, b) => a.localeCompare(b, "tr"));
 
   const secenekler = sanatcilar.map((sanatci) => {
     const secenek = ogeOlustur("option", "", sanatci);
@@ -59,7 +53,7 @@ function listeyiGoster() {
 
   const secili = sanatciFiltresi.value;
   const eserler = secili
-    ? koleksiyon.filter((eser) => sanatciAdi(eser) === secili)
+    ? koleksiyon.filter((eser) => eser.sanatci === secili)
     : koleksiyon;
 
   bosDuvar.hidden = koleksiyon.length > 0;
@@ -152,5 +146,7 @@ document.getElementById("pencere").addEventListener("close", () => {
   }
 });
 
+// Bilgiler Türkçeleşmeden önce asılan tabloların kaydı İngilizce kalmıştı
+kayitYaz("koleksiyon", koleksiyonuOku().map(bilgileriCevir));
 koleksiyonuGoster();
 eskiKayitlariYenile();

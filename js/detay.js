@@ -30,19 +30,23 @@ function kunyeSatiriYaz(id, yazi) {
   deger.parentElement.hidden = !yazi;
 }
 
-function kunyeyiDoldur(eser) {
-  let sanatci = "Bilinmiyor";
-
-  if (eser.sanatciBelli) {
-    sanatci = eser.uyruk ? `${eser.sanatci} (${eser.uyruk})` : eser.sanatci;
+// "50,5 × 50,2 cm"; en ya da boy bilinmiyorsa müzenin kendi yazısı kalır
+function olcuYazisi(eser) {
+  if (!eser.en || !eser.boy) {
+    return eser.olcu;
   }
+
+  return `${eser.en.toLocaleString("tr")} × ${eser.boy.toLocaleString("tr")} cm`;
+}
+
+function kunyeyiDoldur(eser) {
+  const sanatci = eser.uyruk ? `${eser.sanatci} (${eser.uyruk})` : eser.sanatci;
 
   kunyeSatiriYaz("eser-sanatci", sanatci);
   kunyeSatiriYaz("eser-yil", eser.yil);
   kunyeSatiriYaz("eser-teknik", eser.teknik);
   kunyeSatiriYaz("eser-bolum", eser.bolum);
-  kunyeSatiriYaz("eser-olcu", eser.olcu);
-  kunyeSatiriYaz("eser-koken", eser.koken);
+  kunyeSatiriYaz("eser-olcu", olcuYazisi(eser));
 }
 
 // Görsel inene kadar çerçevenin içinde yazı durur, böylece boş kare görünmez
