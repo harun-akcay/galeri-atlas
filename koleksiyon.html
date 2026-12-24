@@ -53,6 +53,13 @@
     </section>
 
     <section id="duvarim" class="duvarim" aria-label="Senin duvarın">
+      <!-- Duvar boşken görünür -->
+      <div id="bos-duvar" class="bos-duvar" hidden>
+        <h2>Duvarın henüz boş</h2>
+        <button type="button" id="ornek-duvar" class="acik dolu">Örnek duvarı as</button>
+        <a href="index.html#arama" class="dugme acik">Tablo ara</a>
+      </div>
+
       <!-- Tablolar çoksa duvar uzar ve yana kayar -->
       <div id="oda" class="oda" role="group" aria-label="Yana kayan duvar" tabindex="0">
         <div id="duvar-yuzeyi" class="duvar-yuzeyi">
@@ -88,7 +95,8 @@
       <p id="duvar-notu" class="duvar-notu" role="status"></p>
     </section>
 
-    <section class="koleksiyon" aria-labelledby="koleksiyon-basligi">
+    <!-- Duvar boşken gizli -->
+    <section id="koleksiyon" class="koleksiyon" aria-labelledby="koleksiyon-basligi">
       <h2 id="koleksiyon-basligi" tabindex="-1">Duvarındaki tablolar</h2>
 
       <div id="koleksiyon-filtreleri" class="filtreler" hidden>
@@ -102,12 +110,6 @@
 
       <!-- Tablo sayısı ve indirilen tablonun adı -->
       <p id="durum-mesaji" class="durum-mesaji" role="status"></p>
-
-      <!-- Duvar boşken görünür -->
-      <div id="bos-koleksiyon" class="bos-koleksiyon">
-        <p>Duvarın henüz boş</p>
-        <a href="index.html#arama" class="dugme">Tablo ara</a>
-      </div>
 
       <!-- Tablo kartları JavaScript ile eklenecek -->
       <div id="eser-izgarasi" class="eser-izgarasi"></div>

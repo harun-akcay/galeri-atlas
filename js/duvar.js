@@ -40,12 +40,6 @@ async function duvarTablolariniGetir() {
   return gelenler;
 }
 
-// API'den gelmeyen tablonun yerine js/yedek.js'teki kayıtlı bilgisi kullanılır
-function yedekTablo(kimlik) {
-  const kayit = YEDEK_TABLOLAR.find((tablo) => tablo.id === kimlik);
-  return kayit && { ...kayit, yil: yiliCevir(kayit.yil) };
-}
-
 /* ---------- Duvarı çizme ---------- */
 function tabloOlustur(tablo, cerceve) {
   const baglanti = ogeOlustur("a", "tablo " + cerceve);

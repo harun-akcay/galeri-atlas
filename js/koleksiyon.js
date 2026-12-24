@@ -2,12 +2,18 @@
 // Üstteki duvarı js/duvarim.js çizer.
 // Bilgiler kayıtlı olduğu için API'ye yalnızca eksik kalan eski kayıtlarda istek atılır.
 
+const koleksiyonBolumu = document.getElementById("koleksiyon");
 const koleksiyonBasligi = document.getElementById("koleksiyon-basligi");
 const filtreKutusu = document.getElementById("koleksiyon-filtreleri");
 const sanatciFiltresi = document.getElementById("sanatci-filtresi");
 const durumMesaji = document.getElementById("durum-mesaji");
-const bosKoleksiyon = document.getElementById("bos-koleksiyon");
+const bosDuvar = document.getElementById("bos-duvar");
+const ornekDugmesi = document.getElementById("ornek-duvar");
 const eserIzgarasi = document.getElementById("eser-izgarasi");
+
+// "Örnek duvarı as" bunları asar: Van Gogh, Church, Manet, Mondrian.
+// Bilgileri js/yedek.js'ten gelir, müzeye istek atılmaz.
+const ORNEK_TABLOLAR = [125249, 141639, 135336, 143278];
 
 /* ---------- Kart listesi ---------- */
 // Ressamı bilinmeyen tablolarda "sanatci" alanında köken yazar;
@@ -56,15 +62,36 @@ function listeyiGoster() {
     ? koleksiyon.filter((eser) => sanatciAdi(eser) === secili)
     : koleksiyon;
 
-  bosKoleksiyon.hidden = koleksiyon.length > 0;
-  filtreKutusu.hidden = koleksiyon.length === 0;
-  durumMesaji.textContent = koleksiyon.length > 0 ? `${eserler.length} tablo` : "";
+  bosDuvar.hidden = koleksiyon.length > 0;
+  koleksiyonBolumu.hidden = koleksiyon.length === 0;
+  durumMesaji.textContent = `${eserler.length} tablo`;
   eserIzgarasi.replaceChildren(...eserler.map(listeKartiOlustur));
 }
 
 function koleksiyonuGoster() {
   duvariCiz();
   listeyiGoster();
+}
+
+function ornekDuvariAs() {
+  kayitYaz("koleksiyon", ORNEK_TABLOLAR.map(yedekTablo));
+  // Bu olay duvarı ve listeyi yeniden çizer
+  koleksiyonDegisti();
+
+  // Tarayıcı kayda izin vermediyse duvar boş kalır; kullanıcı bunu bilsin
+  if (koleksiyonuOku().length === 0) {
+    ornekDugmesi.textContent = "Kaydedilemedi";
+    return;
+  }
+
+  // Basılan düğme gizlendi, odak duvara geçer
+  document.getElementById("oda").focus({ preventScroll: true });
+}
+
+// Odaktaki kart ya da tablo silinince klavye kullanan yerini kaybetmesin:
+// odak başlığa, duvar boşaldıysa duvarın içindeki düğmeye geçer
+function odagiTasi() {
+  (bosDuvar.hidden ? koleksiyonBasligi : ornekDugmesi).focus({ preventScroll: true });
 }
 
 function eseriIndir(eser) {
@@ -81,11 +108,15 @@ function eseriIndir(eser) {
 
   durumMesaji.textContent = `“${eser.ad}” duvarından indirildi. ${durumMesaji.textContent}`;
 
-  // Basılan düğme silindi; klavye kullanan yerini kaybetmesin diye
-  // odak aynı sıradaki karta, kart kalmadıysa başlığa geçer
+  // Basılan düğme silindi, odak aynı sıradaki karta geçer
   const kalanlar = eserIzgarasi.querySelectorAll("button");
   const siradaki = kalanlar[Math.min(Math.max(sira, 0), kalanlar.length - 1)];
-  (siradaki || koleksiyonBasligi).focus({ preventScroll: true });
+
+  if (siradaki) {
+    siradaki.focus({ preventScroll: true });
+  } else {
+    odagiTasi();
+  }
 }
 
 // Tablo ölçüleri siteye sonradan eklendi. Ölçüsü olmayan eski kayıtlar bir kez
@@ -111,12 +142,13 @@ async function eskiKayitlariYenile() {
 
 /* ---------- Olaylar ---------- */
 sanatciFiltresi.addEventListener("change", listeyiGoster);
+ornekDugmesi.addEventListener("click", ornekDuvariAs);
 document.addEventListener("koleksiyon-degisti", koleksiyonuGoster);
 
-// Tablo pencereden indirildiyse açıldığı yer artık yok, odak başlığa geçer
+// Tablo pencereden indirildiyse açıldığı yer artık yok
 document.getElementById("pencere").addEventListener("close", () => {
   if (!acildigiYer.odak.isConnected) {
-    koleksiyonBasligi.focus({ preventScroll: true });
+    odagiTasi();
   }
 });
 

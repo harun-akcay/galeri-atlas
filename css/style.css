@@ -125,8 +125,7 @@ h2 {
    harflerin ince çizgileri ve yıllardaki tire kaybolmaz. */
 h1,
 h2,
-.logo,
-.bos-koleksiyon p {
+.logo {
   font-variation-settings: "opsz" 18;
 }
 
@@ -1310,6 +1309,7 @@ main > .eser-detay:first-child {
 .duvarim {
   --m: calc(100vw / 4.5);
   --parke-boyu: calc(var(--m) * 0.4);
+  position: relative;
   margin-top: var(--bosluk-l);
   padding: 0;
 }
@@ -1362,6 +1362,26 @@ main > .eser-detay:first-child {
 /* Öne alınan tablo da kişinin arkasında kalır */
 #asili-tablolar {
   isolation: isolate;
+}
+
+/* Boş duvarın ortasındaki yazı ve düğmeler; soldaki kişinin üstüne gelmez */
+.bos-duvar {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 var(--parke-boyu) calc(var(--m) * 1.1);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: var(--bosluk-s);
+  padding: 0 var(--bosluk-s);
+  color: var(--duvar-uzeri);
+  text-align: center;
+}
+
+.bos-duvar h2 {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 /* Seçilebilen duvar renkleri */
@@ -1498,23 +1518,6 @@ main > .eser-detay:first-child {
 
 .koleksiyon .filtreler {
   margin-bottom: var(--bosluk-l);
-}
-
-.bos-koleksiyon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--bosluk-s);
-  padding: var(--bosluk-xl) var(--bosluk-m);
-  border: 1px solid var(--cizgi);
-  text-align: center;
-}
-
-.bos-koleksiyon p {
-  margin: 0;
-  font-family: var(--yazi-baslik);
-  font-size: 1.75rem;
-  line-height: 1.2;
 }
 
 .dugme {
@@ -1853,6 +1856,11 @@ main > .eser-detay:first-child {
 
   .duvarim {
     --m: calc(100vw / 6);
+  }
+
+  /* Yer bol olunca yazı duvarın tam ortasında durur */
+  .bos-duvar {
+    left: 0;
   }
 
   .arama-formu input {
